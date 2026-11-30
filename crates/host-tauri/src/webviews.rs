@@ -148,7 +148,10 @@ impl<R: Runtime> WebviewHost for TauriHost<R> {
                 spec.account
             )));
         }
-        let builder = WebviewBuilder::new(label, WebviewUrl::External(spec.url.clone()));
+        let builder = native::without_drag_drop_handler(WebviewBuilder::new(
+            label,
+            WebviewUrl::External(spec.url.clone()),
+        ));
         let mut builder = native::isolate_view(builder, &self.app, spec.store_id)
             .map_err(port_err)?
             .initialization_script(self.init_script(spec))
@@ -173,6 +176,7 @@ impl<R: Runtime> WebviewHost for TauriHost<R> {
             }),
             &self.logger,
         );
+        native::stack_new_view(&webview, visible)?;
         if !visible {
             native::set_visible(&webview, false)?;
         }

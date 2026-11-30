@@ -121,16 +121,18 @@ fn open_window<R: Runtime>(app: &AppHandle<R>, shown: &ShownDialog) -> tauri::Re
     });
     let label = format!("{LABEL_PREFIX}{}", shown.id);
     let url = WebviewUrl::App(format!("index.html?{SCRIPT_DIALOG_QUERY}").into());
-    let mut builder = WebviewWindowBuilder::new(app, &label, url)
-        .title("Atrium")
-        .inner_size(WIDTH, INITIAL_HEIGHT)
-        .resizable(false)
-        .minimizable(false)
-        .maximizable(false)
-        .skip_taskbar(true)
-        // A focused webview takes the focus when created, even in the hidden window.
-        .focused(shown.takes_keys)
-        .visible(false);
+    let mut builder = crate::native::without_drag_drop_handler_window(WebviewWindowBuilder::new(
+        app, &label, url,
+    ))
+    .title("Atrium")
+    .inner_size(WIDTH, INITIAL_HEIGHT)
+    .resizable(false)
+    .minimizable(false)
+    .maximizable(false)
+    .skip_taskbar(true)
+    // A focused webview takes the focus when created, even in the hidden window.
+    .focused(shown.takes_keys)
+    .visible(false);
     if let Some(owner) = &owner {
         builder = builder.owner_raw(owner.hwnd()?);
     }

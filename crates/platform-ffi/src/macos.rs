@@ -21,8 +21,8 @@
 //!
 //! It also builds the `WebKit` configuration of service webviews (`configuration`), which
 //! needs the same Objective-C calls, reports display wakes (`wake`), reloads webviews from
-//! their origin (`reload`), mutes their audio (`audio`) and observes their microphone and
-//! camera capture (`capture`).
+//! their origin (`reload`), stacks the shown one on top for drag and drop (`stacking`), mutes their
+//! audio (`audio`) and observes their microphone and camera capture (`capture`).
 //!
 //! Every `unsafe` block says why it is sound.
 
@@ -30,6 +30,7 @@ mod audio;
 mod capture;
 mod configuration;
 mod reload;
+mod stacking;
 mod wake;
 
 use std::ffi::CStr;
@@ -60,6 +61,7 @@ pub use audio::set_audio_muted;
 pub use capture::observe_capture;
 pub use configuration::{forbid_automatic_windows, service_configuration};
 pub use reload::reload_from_origin;
+pub use stacking::{bring_to_front, send_to_back};
 pub use wake::observe_screens_wake;
 
 pub(crate) const DONOR_CLASS: &CStr = c"AtriumDialogMethods";

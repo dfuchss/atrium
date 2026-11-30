@@ -116,6 +116,41 @@ pub(crate) fn build_service_view<R: Runtime>(
         })
 }
 
+/// Puts the freshly created service view `webview` where drops reach the right view: on top if
+/// it is `visible`, at the bottom otherwise (see `platform_ffi::bring_to_front` and
+/// `platform_ffi::send_to_back`). New views are added above their siblings, so a hidden one
+/// created after the shown one (other accounts at startup, a view recreated after a crash or a
+/// wake) would otherwise take the drops. Called once from `create`, before a hidden view is
+/// hidden, so that [`set_visible`] does not have to sort twice. Linux (unmapped widgets) and
+/// Windows (hidden controller window) do not deliver drops to hidden views and need nothing of
+/// the kind.
+pub(crate) fn stack_new_view<R: Runtime>(webview: &Webview<R>, visible: bool) -> PortResult {
+    webview
+        .with_webview(move |platform| {
+            if visible {
+                platform_ffi::bring_to_front(&platform);
+            } else {
+                platform_ffi::send_to_back(&platform);
+            }
+        })
+        .map_err(port_err)
+}
+
+/// Shows or hides the child webview `webview`. `AppKit` hands a drag to the topmost subview at
+/// the point even when it is hidden, and the service views all sit at the same bounds, so a view
+/// that is shown is brought to the front (see `platform_ffi::bring_to_front`); it is sorted, not
+/// removed and re-added, so the `WKWebView` never leaves the window. Hiding leaves the stacking
+/// alone: the shown view is on top of it and a newly created hidden view was sent to the back by
+/// [`stack_new_view`].
+pub(crate) fn set_visible<R: Runtime>(webview: &Webview<R>, visible: bool) -> PortResult {
+    if visible {
+        webview
+            .with_webview(|platform| platform_ffi::bring_to_front(&platform))
+            .map_err(port_err)?;
+    }
+    super::child_views::set_visible(webview, visible)
+}
+
 /// Reloads `webview` from its origin, bypassing the cache.
 pub(crate) fn force_reload<R: Runtime>(webview: &Webview<R>, _logger: &Logger) -> PortResult {
     webview

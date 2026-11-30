@@ -138,7 +138,8 @@ pub fn add_sidebar<R: Runtime>(
         width,
         height,
     };
-    native::add_child(window, WebviewBuilder::new(UI_WEBVIEW, url), bounds)?;
+    let builder = native::without_drag_drop_handler(WebviewBuilder::new(UI_WEBVIEW, url));
+    native::add_child(window, builder, bounds)?;
     Ok(())
 }
 

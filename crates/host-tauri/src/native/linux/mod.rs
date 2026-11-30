@@ -239,6 +239,15 @@ pub(crate) fn place<R: Runtime>(webview: &Webview<R>, bounds: Bounds) -> PortRes
         .map_err(port_err)
 }
 
+/// Stacking of a new service view matters on macOS only (see there).
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "same signature as on macOS, where placing the view can fail"
+)]
+pub(crate) fn stack_new_view<R: Runtime>(_webview: &Webview<R>, _visible: bool) -> PortResult {
+    Ok(())
+}
+
 /// Shows or hides the child webview `webview` on the widget itself: it is `no_show_all`, which
 /// Tauri's `show` (wry: `gtk_widget_show_all`) leaves alone.
 pub(crate) fn set_visible<R: Runtime>(webview: &Webview<R>, visible: bool) -> PortResult {

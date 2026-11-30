@@ -9,6 +9,16 @@ platform (see [Releasing](https://github.com/dfuchss/atrium/wiki/Releasing#chang
 
 ## [Unreleased]
 
+### Fixed
+
+#### macOS
+
+- Dragging a file from Finder onto a page, for example into a chat to send it, works again, in every account: Atrium no longer intercepts the drop, and the shown account gets it instead of a hidden one
+
+#### Linux
+
+- Dragging a file from the file manager onto a page, for example into a chat to send it, works again: Atrium no longer intercepts the drop
+
 ## 0.6.3
 
 No new features: Linux gets a small plain binary, `atrium-linux-x86_64` and `atrium-linux-aarch64`, next to the AppImages, and all downloads are smaller.

@@ -37,7 +37,9 @@ mod web_data;
 mod windows;
 
 #[cfg(not(target_os = "linux"))]
-pub(crate) use child_views::{place, set_visible};
+pub(crate) use child_views::place;
+#[cfg(windows)]
+pub(crate) use child_views::set_visible;
 #[cfg(target_os = "linux")]
 pub(crate) use linux::*;
 #[cfg(target_os = "macos")]
@@ -51,6 +53,25 @@ pub(crate) use windows::*;
 
 #[cfg(not(any(target_os = "macos", target_os = "linux", windows)))]
 compile_error!("Atrium runs on macOS, Linux and Windows only");
+
+/// Turns Tauri's drag and drop handler off for the webview `builder` builds, on every platform.
+/// The handler takes the file drop from the page to report it to the app as a Tauri event,
+/// which Atrium never uses (on `WebView2` it replaces the drop target; wry's `WKWebView` and
+/// `WebKitGTK` handlers do the same), so the pages would get no HTML5 drop: no file dragged
+/// from the file manager into a chat. Every webview is built through this (or
+/// [`without_drag_drop_handler_window`]): the sidebar reorders its accounts by pointer events.
+pub(crate) fn without_drag_drop_handler<R: Runtime>(
+    builder: WebviewBuilder<R>,
+) -> WebviewBuilder<R> {
+    builder.disable_drag_drop_handler()
+}
+
+/// [`without_drag_drop_handler`] for a webview window.
+pub(crate) fn without_drag_drop_handler_window<R: Runtime, M: Manager<R>>(
+    builder: WebviewWindowBuilder<'_, R, M>,
+) -> WebviewWindowBuilder<'_, R, M> {
+    builder.disable_drag_drop_handler()
+}
 
 /// Called on the main thread when a webview's page starts (true) or stops capturing the
 /// microphone or camera (see `observe_capture`).

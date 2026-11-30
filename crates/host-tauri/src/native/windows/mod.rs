@@ -16,11 +16,6 @@
 //! not suspend (only `TrySuspend` does, never called): the page keeps running with the timer
 //! throttling Chromium applies to hidden pages.
 //!
-//! Drag and drop: Tauri replaces the drop target of `WebView2` to report file drops to the
-//! app, which takes HTML5 drag and drop from the pages. Atrium uses no file drops, so every
-//! webview turns it off: the sidebar reorders its accounts by dragging, pages take dropped
-//! uploads.
-//!
 //! Appearance: Tauri's theme needs nothing of Atrium's. For `Auto`, tao reads the app mode of
 //! Windows (`AppsUseLightTheme`) at start and after each settings change, and Tauri sets the
 //! preferred colour scheme of the window's webviews to it; a forced Light or Dark stays.
@@ -96,14 +91,14 @@ pub(crate) const POPUPS_RUN_OPENER_SCRIPTS: bool = false;
 /// The red dot on the taskbar button while anything is unread.
 const BADGE_DOT: &[u8] = include_bytes!("../../../assets/badge-dot.png");
 
-/// Adds `builder` as a child webview of `window` at `bounds`, with the pages' own drag and drop
-/// and the window's keyboard shortcuts.
+/// Adds `builder` as a child webview of `window` at `bounds`, with the window's keyboard
+/// shortcuts.
 pub(crate) fn add_child<R: Runtime>(
     window: &Window<R>,
     builder: WebviewBuilder<R>,
     bounds: Bounds,
 ) -> tauri::Result<Webview<R>> {
-    let webview = add_child_at(window, builder.disable_drag_drop_handler(), bounds)?;
+    let webview = add_child_at(window, builder, bounds)?;
     shortcuts::attach(&webview);
     Ok(webview)
 }
@@ -115,6 +110,15 @@ pub(crate) fn build_service_view<R: Runtime>(
     bounds: Bounds,
 ) -> PortResult<Webview<R>> {
     add_child(window, builder, bounds).map_err(port_err)
+}
+
+/// Stacking of a new service view matters on macOS only (see there).
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "same signature as on macOS, where placing the view can fail"
+)]
+pub(crate) fn stack_new_view<R: Runtime>(_webview: &Webview<R>, _visible: bool) -> PortResult {
+    Ok(())
 }
 
 /// Reloads `webview` past the cache, through the `DevTools` protocol (the only way `WebView2`
@@ -151,13 +155,13 @@ pub(crate) fn observe_capture<R: Runtime>(
 ) {
 }
 
-/// Gives the popup's page its own drag and drop. `WebView2` has no popup blocker: whether a
-/// `window.open` came from a click is not checked yet, only the window quota applies.
+/// `WebView2` has no popup blocker: whether a `window.open` came from a click is not checked
+/// yet, only the window quota applies.
 pub(crate) fn prepare_popup<'a, R: Runtime, M: Manager<R>>(
     builder: WebviewWindowBuilder<'a, R, M>,
     _features: &NewWindowFeatures,
 ) -> WebviewWindowBuilder<'a, R, M> {
-    builder.disable_drag_drop_handler()
+    builder
 }
 
 /// Calls `on_resume` after each resume from sleep or hibernation, on a thread of the system's:

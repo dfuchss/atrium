@@ -13,6 +13,7 @@ use uuid::Uuid;
 use super::close_hook::{CLOSE_HOOK, watch_close};
 use super::{LinkPolicy, policy_of};
 use crate::audio;
+use crate::downloads::download_hook;
 use crate::labels::popup_label;
 use crate::logger::now_ms;
 use crate::native;
@@ -109,6 +110,15 @@ impl<R: Runtime> LinkPolicy<R> {
             .on_page_load(move |window, payload| title_on_load.page_loading(&window, &payload))
             .on_navigation(navigation_hook(
                 account,
+                self.logger.clone(),
+                self.feed.clone(),
+            ))
+            // Without it the engine would save into Downloads unasked (on Linux the hook of the
+            // account's view, the first of their shared `WebContext`, decides for its windows).
+            .on_download(download_hook(
+                self.app.clone(),
+                account,
+                self.ask_download_location.clone(),
                 self.logger.clone(),
                 self.feed.clone(),
             ))

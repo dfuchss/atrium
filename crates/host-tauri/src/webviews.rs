@@ -90,6 +90,7 @@ impl<R: Runtime> TauriHost<R> {
             spec: shared_spec.clone(),
             policies: self.policies.clone(),
             muted_accounts: self.muted_accounts.clone(),
+            ask_download_location: self.ask_download_location.clone(),
             popup_counter: self.popup_counter.clone(),
             popup_quota: self.popup_quota.clone(),
             feed: self.feed.clone(),
@@ -127,6 +128,7 @@ impl<R: Runtime> TauriHost<R> {
             .on_download(download_hook(
                 self.app.clone(),
                 account,
+                self.ask_download_location.clone(),
                 self.logger.clone(),
                 self.feed.clone(),
             ))
@@ -202,7 +204,8 @@ impl<R: Runtime> WebviewHost for TauriHost<R> {
     }
 
     fn show(&self, account: Uuid) -> PortResult {
-        native::set_visible(&self.webview(account)?, true)
+        let webview = self.webview(account)?;
+        native::set_visible(&webview, true)
     }
 
     fn hide(&self, account: Uuid) -> PortResult {

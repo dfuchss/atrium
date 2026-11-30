@@ -54,6 +54,7 @@ Below them, *Service definition files* lists the TOML files of the services fold
 | Start hidden | Start without showing the window. |
 | Keep running in background | Closing the window keeps Atrium running; otherwise it quits. |
 | Menu bar icon | The menu bar icon on macOS with the unread count and the account menu (*Tray icon* on Linux and Windows). |
+| Ask where to save downloads | Each download opens a save dialog for its folder and name; the download runs meanwhile and lands where you chose. Cancelling discards it. Off: downloads go straight into the Downloads folder. |
 | Put inactive services to sleep after | 5, 15, 30, 60 or 120 minutes, or *Never*. Sleeping services free memory but show no notifications or unread counts until you open them again. |
 | After waking from sleep | *Check, reload if stuck* reloads only the services that stop responding after a wake, *Reload* reloads all, *Do nothing*. When this applies differs per platform: [macOS](macOS#desktop-integration), [Linux](Linux#desktop-integration), [Windows](Windows#desktop-integration). |
 | Desktop integration | Linux and Windows only: install, update or remove the launcher entry ([Linux](Linux#desktop-integration)) or Start menu shortcut ([Windows](Windows#desktop-integration)). |

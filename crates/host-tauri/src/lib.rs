@@ -11,7 +11,8 @@
 //! Blocking calls (`add_child`, menu and tray building) wait for the main thread, so the main
 //! thread must never wait on the caller.
 //!
-//! New-window policy: see `links`. JavaScript dialogs: see `dialogs`. Native menus and
+//! New-window policy: see `links`. JavaScript dialogs: see `dialogs`. Downloads (and their
+//! save dialog): see `downloads`. Native menus and
 //! tray: see `menus`. Quitting: see [`graceful_quit`]. What differs between macOS, Linux and
 //! Windows: see `native`.
 //!
@@ -48,6 +49,7 @@ use tauri::window::Color;
 use tauri::{AppHandle, Emitter, Manager, Runtime, Theme, WebviewBuilder, WebviewUrl, Window};
 
 use crate::audio::MutedAccounts;
+use crate::downloads::AskDownloadLocation;
 use crate::links::{PopupQuota, ViewPolicies};
 use crate::logger::Logger;
 use crate::menus::MenuState;
@@ -191,6 +193,8 @@ pub struct TauriHost<R: Runtime> {
     policies: ViewPolicies,
     /// Accounts whose view and in-app windows are muted (see `audio`).
     muted_accounts: MutedAccounts,
+    /// Whether downloads ask where to save them (see `downloads`).
+    ask_download_location: AskDownloadLocation,
     dialogs: dialogs::Dialogs,
     /// Numbers the labels of popup/app windows.
     popup_counter: Arc<AtomicU64>,
@@ -215,6 +219,7 @@ impl<R: Runtime> TauriHost<R> {
             notifications: Arc::default(),
             policies: Arc::default(),
             muted_accounts: Arc::default(),
+            ask_download_location: Arc::default(),
             dialogs: dialogs::Dialogs::new(),
             popup_counter: Arc::default(),
             popup_quota: Arc::default(),
@@ -223,6 +228,7 @@ impl<R: Runtime> TauriHost<R> {
             extra_init_script: None,
         };
         host.register_notification_clicks();
+        downloads::sweep_staging(&host.app, &host.logger);
         host
     }
 

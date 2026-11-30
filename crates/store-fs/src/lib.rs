@@ -172,6 +172,28 @@ mod tests {
     }
 
     #[test]
+    fn settings_of_older_files_save_downloads_without_asking() {
+        let d = tempfile::tempdir().unwrap();
+        let s = FsStore::new(d.path());
+        let asking = Persisted {
+            settings: Settings {
+                app: AppSettings {
+                    ask_download_location: true,
+                    ..AppSettings::default()
+                },
+                active: None,
+            },
+            ..Persisted::default()
+        };
+        s.save(&asking).unwrap();
+        assert!(s.load().unwrap().settings.app.ask_download_location);
+        fs::write(d.path().join(ACCOUNTS_FILE), r#"{"settings":{"dnd":true}}"#).unwrap();
+        let older = s.load().unwrap().settings.app;
+        assert!(older.dnd);
+        assert!(!older.ask_download_location);
+    }
+
+    #[test]
     fn missing_is_default() {
         let d = tempfile::tempdir().unwrap();
         assert_eq!(FsStore::new(d.path()).load().unwrap(), Persisted::default());

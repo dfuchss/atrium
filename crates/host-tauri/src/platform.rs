@@ -1,5 +1,7 @@
 //! OS integration: dock badge, browser, login item, services folder, icons, menus and log.
 
+use std::sync::atomic::Ordering;
+
 use domain::ports::{Platform, PortError, PortResult};
 use domain::{AccountMenu, DockBadge, MenuModel, SimpleIconResult, redact_url};
 use fs_util::lock_ignoring_poison;
@@ -36,6 +38,8 @@ impl<R: Runtime> Platform for TauriHost<R> {
     }
 
     fn apply_system_settings(&self, settings: &AppSettings) -> PortResult {
+        self.ask_download_location
+            .store(settings.ask_download_location, Ordering::Relaxed);
         if self.config_dir.is_some() {
             // Development instance: the login item belongs to the regular installation.
             return Ok(());

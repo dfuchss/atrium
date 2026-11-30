@@ -1855,6 +1855,7 @@ dependencies = [
  "store-fs",
  "tauri",
  "tauri-plugin-autostart",
+ "tauri-plugin-dialog",
  "tauri-plugin-notification",
  "tauri-plugin-opener",
  "tauri-plugin-single-instance",

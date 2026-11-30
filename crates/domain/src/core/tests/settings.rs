@@ -104,6 +104,17 @@ fn update_settings_persists_applies_and_emits() {
             browser: Some("Firefox".into())
         }]
     );
+    let asking = AppSettings {
+        ask_download_location: true,
+        ..stored.clone()
+    };
+    let effects = core.handle(Input::Ui(UiCommand::UpdateSettings {
+        settings: asking.clone(),
+    }));
+    assert!(effects.contains(&Effect::ApplySystemSettings(asking.clone())));
+    assert!(effects.iter().any(
+        |effect| matches!(effect, Effect::Persist(persisted) if persisted.settings.app == asking)
+    ));
     let blank = AppSettings {
         browser: Some(" ".into()),
         ..AppSettings::default()

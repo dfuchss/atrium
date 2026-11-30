@@ -9,15 +9,26 @@ platform (see [Releasing](https://github.com/dfuchss/atrium/wiki/Releasing#chang
 
 ## [Unreleased]
 
+### Added
+
+#### All platforms
+
+- *Ask where to save downloads* (Settings → General, off by default): each download opens a save dialog for its folder and name. The download runs meanwhile and lands where you chose; cancelling discards it. Off, downloads still go straight into the Downloads folder
+
 ### Fixed
 
 #### macOS
 
 - Dragging a file from Finder onto a page, for example into a chat to send it, works again, in every account: Atrium no longer intercepts the drop, and the shown account gets it instead of a hidden one
+- Downloads from in-app windows also refuse hidden file names and show the *Downloaded* notification, like those of the services
 
 #### Linux
 
 - Dragging a file from the file manager onto a page, for example into a chat to send it, works again: Atrium no longer intercepts the drop
+
+#### Windows
+
+- Downloads from in-app windows also refuse hidden file names and show the *Downloaded* notification, like those of the services
 
 ## 0.6.3
 

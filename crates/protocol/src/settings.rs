@@ -87,6 +87,9 @@ pub struct AppSettings {
     pub hibernate_after_min: Option<u32>,
     /// Auto, light or dark appearance.
     pub theme: Theme,
+    /// Ask where to save each download (a save dialog); otherwise downloads go straight into
+    /// the Downloads folder.
+    pub ask_download_location: bool,
 }
 
 impl Default for AppSettings {
@@ -108,6 +111,7 @@ impl Default for AppSettings {
             badge_style: BadgeStyle::Count,
             hibernate_after_min: None,
             theme: Theme::Auto,
+            ask_download_location: false,
         }
     }
 }
@@ -298,6 +302,11 @@ fn one() -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn downloads_are_saved_without_asking_by_default() {
+        assert!(!AppSettings::default().ask_download_location);
+    }
 
     #[test]
     fn badge_shows_urgent_over_normal_unread() {

@@ -24,7 +24,7 @@ Install, updates, desktop integration, data locations and limitations per platfo
 
 - [macOS](macOS): macOS 14 or later, Apple silicon and Intel.
 - [Linux](Linux): AppImage and plain binary for x86_64 and aarch64.
-- [Windows](Windows): Windows 10 and 11, x86_64. Windows support is still in progress.
+- [Windows](Windows): Windows 10 and 11, x86_64.
 
 ## Development
 

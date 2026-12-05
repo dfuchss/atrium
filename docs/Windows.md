@@ -1,6 +1,6 @@
 # Atrium on Windows
 
-Atrium runs on 64-bit Windows 10 and 11 (Intel/AMD) with WebView2, Microsoft's Chromium-based web view. Windows support is still in progress.
+Atrium runs on 64-bit Windows 10 and 11 (Intel/AMD) with WebView2, Microsoft's Chromium-based web view.
 
 ## Install
 

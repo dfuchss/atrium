@@ -12,7 +12,7 @@
 use std::env;
 use std::path::{Path, PathBuf};
 
-use gtk::gio::DesktopAppInfo;
+use gio_unix::DesktopAppInfo;
 use gtk::glib::prelude::Cast;
 use gtk::glib::{KeyFile, KeyFileFlags};
 

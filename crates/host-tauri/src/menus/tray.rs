@@ -59,9 +59,14 @@ fn build_tray_menu<R: Runtime>(app: &AppHandle<R>, model: &MenuModel) -> tauri::
 }
 
 fn build_tray<R: Runtime>(app: &AppHandle<R>, menu: &Menu<R>) -> tauri::Result<TrayIcon<R>> {
-    TrayIconBuilder::with_id(TRAY_ID)
-        .icon(Image::from_bytes(native::TRAY_ICON)?)
-        .icon_as_template(native::TRAY_ICON_IS_TEMPLATE)
+    let icon = Image::from_bytes(native::TRAY_ICON)?;
+    let builder = TrayIconBuilder::with_id(TRAY_ID);
+    let builder = if native::TRAY_ICON_IS_TEMPLATE {
+        builder.icon_templated(icon)
+    } else {
+        builder.icon(icon)
+    };
+    builder
         .tooltip("Atrium")
         .menu(menu)
         .show_menu_on_left_click(true)

@@ -26,6 +26,7 @@ base64 = "0.23"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 gtk = "0.19"
+gio-unix = "0.22"
 webkit2gtk = "3"
 zbus = "5"
 

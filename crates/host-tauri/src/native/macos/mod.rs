@@ -65,7 +65,7 @@ pub(crate) fn isolate_view<R: Runtime>(
     _app: &AppHandle<R>,
     store_id: [u8; 16],
 ) -> tauri::Result<WebviewBuilder<R>> {
-    Ok(builder.data_store_identifier(store_id))
+    Ok(builder.profile_identifier(store_id))
 }
 
 /// Keeps the window's web data in the `WebKit` data store `store_id`.
@@ -78,12 +78,12 @@ pub(crate) fn isolate_window<'a, R: Runtime, M: Manager<R>>(
     _app: &AppHandle<R>,
     store_id: [u8; 16],
 ) -> tauri::Result<WebviewWindowBuilder<'a, R, M>> {
-    Ok(builder.data_store_identifier(store_id))
+    Ok(builder.profile_identifier(store_id))
 }
 
 /// The data stores of this app.
 pub(crate) fn data_store_ids<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Vec<[u8; 16]>> {
-    tauri::async_runtime::block_on(app.fetch_data_store_identifiers())
+    tauri::async_runtime::block_on(app.fetch_profile_identifiers())
 }
 
 /// Deletes the data store `store_id`; `WebKit` refuses while a live page uses it.
@@ -91,7 +91,7 @@ pub(crate) fn remove_data_store<R: Runtime>(
     app: &AppHandle<R>,
     store_id: [u8; 16],
 ) -> tauri::Result<()> {
-    tauri::async_runtime::block_on(app.remove_data_store(store_id))
+    tauri::async_runtime::block_on(app.remove_profile(store_id))
 }
 
 /// Adds a service view to `window`, on the main thread, with the `WebKit` configuration of

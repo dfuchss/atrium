@@ -24,6 +24,7 @@ Open the settings with the gear button or <kbd>⌘</kbd><kbd>,</kbd> (<kbd>Ctrl<
 | Instance | Only for services that ask for one (its label comes from the service, e.g. *Element web host*). Changing it reloads the account. |
 | Enabled | Disabled accounts keep their login but are not loaded. |
 | Notifications | Off mutes the account: no notifications, and not counted in the badge. |
+| Label on icon | Shows the label on the sidebar icon (off by default), to tell several accounts of one service apart, e.g. two numbers or workspaces with the same site icon. |
 | Unread badge | The unread badge on the sidebar icon, with its own style: *Global*, *Count*, *Dot* or *Urgent only*. |
 | Dock badge mode | The global *Dock badge* setting for this account: *Global*, *Unread count and dot*, *Unread count only* or *Off*. *Off* keeps this account out of the badge. |
 | Open links in | Where links that open a new window go: *Use global setting*, *System browser* or *App window*. |

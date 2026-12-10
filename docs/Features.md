@@ -31,7 +31,7 @@
 
 ## Built-in services
 
-Element / Matrix (any Element web host), Slack, Microsoft Teams, Discord, WhatsApp, Rainbow, LinkedIn (messaging), Mastodon (any instance) and Bluesky. What Atrium counts as unread for each of them, and their other details, are on [Built-in services](Services).
+Element / Matrix (any Element web host), Slack, Microsoft Teams, Discord, WhatsApp, Rainbow, LinkedIn (messaging), Mastodon (any instance), Bluesky and Google Voice. What Atrium counts as unread for each of them, and their other details, are on [Built-in services](Services).
 
 Anything else can be added as a custom service: a name, a URL, and optionally a title pattern for unread counts.
 

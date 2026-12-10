@@ -100,6 +100,8 @@ fn demo_account(
         icon: None,
         icon_glyph: false,
         hibernated: false,
+        playing_audio: false,
+        ringing: false,
         settings: AccountSettings {
             label: label.into(),
             instance: service.instance_label.map(|_| "example".to_string()),
@@ -119,6 +121,7 @@ fn demo_account(
             custom_css: None,
             allow_media: None,
             app_hosts: vec![],
+            sound_alert: false,
         },
     }
 }

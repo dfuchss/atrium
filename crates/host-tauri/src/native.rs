@@ -77,6 +77,10 @@ pub(crate) fn without_drag_drop_handler_window<R: Runtime, M: Manager<R>>(
 /// microphone or camera (see `observe_capture`).
 pub(crate) type OnCapture = Box<dyn Fn(bool) + Send>;
 
+/// Called on the main thread when a webview's page starts (true) or stops playing sound (see
+/// `observe_playing_audio`).
+pub(crate) type OnPlayingAudio = Box<dyn Fn(bool) + Send>;
+
 /// Runs `job` with the engine's webview of `webview` on the main thread; a failure of the job,
 /// or to schedule it, is logged as `[<label>] <failure>: <error>`.
 pub(crate) fn with_platform_webview<R: Runtime, E: Display>(
@@ -121,6 +125,9 @@ fn _platform_interface<R: Runtime, M: Manager<R>>() {
     // Do Not Disturb: audio mute (capture untouched) and, where the engine reports it, capture.
     let _: fn(&Webview<R>, bool, &Logger) = set_audio_muted;
     let _: fn(&Webview<R>, OnCapture, &Logger) = observe_capture;
+    // Ringing: whether a page plays sound, and asking for the user's attention.
+    let _: fn(&Webview<R>, OnPlayingAudio, &Logger) = observe_playing_audio;
+    let _: fn(&Window<R>, bool) -> tauri::Result<()> = set_attention;
     // Popups: what a popup's page may do before it is created, whose user scripts it runs.
     let _: for<'a> fn(
         WebviewWindowBuilder<'a, R, M>,

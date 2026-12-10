@@ -77,6 +77,7 @@ struct AccountDraft {
     instance: RwSignal<String>,
     notifications: RwSignal<bool>,
     show_badge: RwSignal<bool>,
+    sound_alert: RwSignal<bool>,
     /// `None`: the global setting.
     badge_style: RwSignal<Option<BadgeStyle>>,
     /// `None`: the global setting.
@@ -107,6 +108,7 @@ impl AccountDraft {
             instance: RwSignal::new(settings.instance.clone().unwrap_or_default()),
             notifications: RwSignal::new(!settings.muted),
             show_badge: RwSignal::new(settings.show_badge),
+            sound_alert: RwSignal::new(settings.sound_alert),
             badge_style: RwSignal::new(settings.badge_style),
             dock_badge: RwSignal::new(settings.dock_badge),
             enabled: RwSignal::new(settings.enabled),
@@ -157,6 +159,7 @@ impl AccountDraft {
             instance: non_empty(&self.instance.get_untracked()).filter(|_| has_instance),
             muted: !self.notifications.get_untracked(),
             show_badge: self.show_badge.get_untracked(),
+            sound_alert: self.sound_alert.get_untracked(),
             badge_style: self.badge_style.get_untracked(),
             dock_badge: self.dock_badge.get_untracked(),
             user_agent: self.user_agent.value(UNSET_USER_AGENT),
@@ -234,6 +237,7 @@ pub(super) fn EditForm(
             <Toggle label="Enabled" hint="Disabled accounts keep their login but are not loaded." checked=draft.enabled on_change=move |enabled| draft.enabled.set(enabled) />
             <Toggle label="Notifications" checked=draft.notifications on_change=move |enabled| draft.notifications.set(enabled) />
             <Toggle label="Unread badge" checked=draft.show_badge on_change=move |enabled| draft.show_badge.set(enabled) />
+            <Toggle label="Ring when playing sound" checked=draft.sound_alert on_change=move |enabled| draft.sound_alert.set(enabled) />
             <Row label="Badge style">
                 <div class="btn-group seg">
                     {draft_segment(draft.badge_style, None, "Global")}

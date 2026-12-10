@@ -90,6 +90,9 @@ pub struct AppSettings {
     /// Ask where to save each download (a save dialog); otherwise downloads go straight into
     /// the Downloads folder.
     pub ask_download_location: bool,
+    /// While an account rings (see `AccountSettings::sound_alert`), also shake the window when
+    /// it is not focused.
+    pub shake_on_alert: bool,
 }
 
 impl Default for AppSettings {
@@ -112,6 +115,7 @@ impl Default for AppSettings {
             hibernate_after_min: None,
             theme: Theme::Auto,
             ask_download_location: false,
+            shake_on_alert: false,
         }
     }
 }
@@ -235,6 +239,10 @@ pub struct AccountSettings {
     /// Show the unread badge on the sidebar icon.
     #[serde(default = "yes")]
     pub show_badge: bool,
+    /// Ring while the account's page plays sound (a call ringing): the sidebar icon shakes and
+    /// the app asks for attention (dock bounce), unless the account is in a call itself.
+    #[serde(default)]
+    pub sound_alert: bool,
     /// Overrides `AppSettings::badge_style`; None = use the global setting.
     #[serde(default)]
     pub badge_style: Option<BadgeStyle>,

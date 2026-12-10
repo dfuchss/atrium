@@ -178,6 +178,12 @@ impl<R: Runtime> WebviewHost for TauriHost<R> {
             }),
             &self.logger,
         );
+        let (account, feed) = (spec.account, self.feed.clone());
+        native::observe_playing_audio(
+            &webview,
+            Box::new(move |playing| feed(Input::PlayingAudioChanged { account, playing })),
+            &self.logger,
+        );
         native::stack_new_view(&webview, visible)?;
         if !visible {
             native::set_visible(&webview, false)?;

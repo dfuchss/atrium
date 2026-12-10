@@ -75,6 +75,13 @@ pub fn observe_capture(view: &WebView, on_change: impl Fn(bool) + 'static) {
     view.connect_camera_capture_state_notify(move |view| on_camera_change(capturing(view)));
 }
 
+/// Calls `on_change` with whether `view`'s page plays sound (`webkit_web_view_is_playing_audio`)
+/// on each change, for as long as the view lives. Call it on the main thread, where `on_change`
+/// runs too.
+pub fn observe_playing_audio(view: &WebView, on_change: impl Fn(bool) + 'static) {
+    view.connect_is_playing_audio_notify(move |view| on_change(view.is_playing_audio()));
+}
+
 /// True while `view`'s page captures the microphone or camera, muted or not.
 fn capturing(view: &WebView) -> bool {
     view.microphone_capture_state() != MediaCaptureState::None

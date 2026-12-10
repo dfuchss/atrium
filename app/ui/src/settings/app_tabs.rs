@@ -111,6 +111,7 @@ pub(super) fn NotificationsTab(snapshot: ReadSignal<Snapshot>) -> impl IntoView 
             {app_toggle(snapshot, "Play sound", "", |settings| settings.notification_sound, |settings, enabled| settings.notification_sound = enabled)}
             <BadgeRow snapshot=snapshot />
             {app_toggle(snapshot, "Badge when muted", "Keep the unread badge on the sidebar icon of accounts whose notifications are off.", |settings| settings.badge_when_muted, |settings, enabled| settings.badge_when_muted = enabled)}
+            {app_toggle(snapshot, "Shake window when ringing", "", |settings| settings.shake_on_alert, |settings, enabled| settings.shake_on_alert = enabled)}
         </div>
     }
 }

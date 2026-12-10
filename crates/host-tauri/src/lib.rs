@@ -20,6 +20,7 @@
 //! [`Notifier`]: domain::ports::Notifier
 //! [`Platform`]: domain::ports::Platform
 
+mod attention;
 mod audio;
 mod data_stores;
 mod dialogs;
@@ -200,6 +201,8 @@ pub struct TauriHost<R: Runtime> {
     popup_counter: Arc<AtomicU64>,
     /// Limits popup/app windows per account.
     popup_quota: PopupQuota,
+    /// Dock bounce and window shake while an account rings.
+    attention: attention::Attention,
     menus: Mutex<MenuState<R>>,
     /// Development override of the config folder (see [`TauriHost::with_config_dir`]).
     config_dir: Option<PathBuf>,
@@ -223,6 +226,7 @@ impl<R: Runtime> TauriHost<R> {
             dialogs: dialogs::Dialogs::new(),
             popup_counter: Arc::default(),
             popup_quota: Arc::default(),
+            attention: attention::Attention::default(),
             menus: Mutex::default(),
             config_dir: None,
             extra_init_script: None,

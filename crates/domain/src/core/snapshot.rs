@@ -64,6 +64,8 @@ impl Core {
             icon,
             icon_glyph,
             hibernated: !account.settings.enabled || (self.started && !self.is_loaded(account.id)),
+            playing_audio: self.playing_audio.contains(&account.id) && self.is_loaded(account.id),
+            ringing: self.ringing(account),
             settings: account.settings.clone(),
         }
     }

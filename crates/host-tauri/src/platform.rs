@@ -28,6 +28,16 @@ impl<R: Runtime> Platform for TauriHost<R> {
         native::set_badge(&self.window()?, badge).map_err(port_err)
     }
 
+    fn set_attention(&self, active: bool, shake: bool) -> PortResult {
+        self.logger.log(&format!(
+            "attention {} (shake {shake})",
+            if active { "on" } else { "off" }
+        ));
+        self.attention
+            .set(self.window()?, active, shake, &self.logger);
+        Ok(())
+    }
+
     fn open_external(&self, url: &str, browser: Option<&str>) -> PortResult {
         let result = native::open_url_with(&self.app, url, browser, &self.logger);
         self.logger.log(&format!(

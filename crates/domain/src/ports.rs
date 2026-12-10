@@ -75,6 +75,9 @@ pub trait Platform: Send + Sync {
     /// `Input::ServicesLoaded`.
     fn load_services(&self) -> PortResult;
     fn focus_window(&self) -> PortResult;
+    /// Asks for the user's attention while an account rings, or stops (see
+    /// `Effect::SetAttention`).
+    fn set_attention(&self, active: bool, shake: bool) -> PortResult;
     /// Quits gracefully and starts the app again.
     fn restart(&self) -> PortResult;
     /// Downloads an icon in the background; the adapter later sends `Input::IconFetched`.

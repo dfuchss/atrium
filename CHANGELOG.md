@@ -9,6 +9,10 @@ platform (see [Releasing](https://github.com/dfuchss/atrium/wiki/Releasing#chang
 
 ## [Unreleased]
 
+## 0.8.0
+
+On Linux, the settings, the dialog to add a service and the services open again, and the sidebar and the shown service follow the window when it is resized. The in-app updater now comes from a shared library and updates Atrium as before.
+
 ### Fixed
 
 #### Linux

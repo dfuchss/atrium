@@ -4,11 +4,10 @@ How to build and check Atrium quickly. The details are in the wiki: [Building](h
 
 ## Requirements
 
-- [Rust](https://rustup.rs/) (stable) with the `wasm32-unknown-unknown` target, [Trunk](https://trunkrs.dev/) and the [Tauri CLI](https://v2.tauri.app/reference/cli/).
+- [Rust](https://rustup.rs/) via rustup (it installs the version pinned in `rust-toolchain.toml` with the `wasm32-unknown-unknown` target), [Trunk](https://trunkrs.dev/) and the [Tauri CLI](https://v2.tauri.app/reference/cli/).
 - On Linux the WebKitGTK and GTK development packages, on Windows the Microsoft C++ Build Tools and Git Bash: see [Building](https://github.com/dfuchss/atrium/wiki/Building).
 
 ```sh
-rustup target add wasm32-unknown-unknown
 cargo install trunk tauri-cli --locked
 ```
 

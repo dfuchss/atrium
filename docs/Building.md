@@ -1,9 +1,8 @@
 # Building from source
 
-Every platform needs [Rust](https://rustup.rs/) (stable) with the `wasm32-unknown-unknown` target, [Trunk](https://trunkrs.dev/) and the [Tauri CLI](https://v2.tauri.app/reference/cli/):
+Every platform needs [Rust](https://rustup.rs/) via rustup, [Trunk](https://trunkrs.dev/) and the [Tauri CLI](https://v2.tauri.app/reference/cli/). The Rust version is pinned in `rust-toolchain.toml`; rustup installs it with clippy, rustfmt and the `wasm32-unknown-unknown` target on the first `cargo` call in the checkout.
 
 ```sh
-rustup target add wasm32-unknown-unknown
 cargo install trunk tauri-cli --locked   # or on macOS: brew install trunk
 
 git clone https://github.com/<<REPO>>.git

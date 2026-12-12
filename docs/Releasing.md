@@ -1,6 +1,6 @@
 # Releasing
 
-Releases are built by `.github/workflows/release.yml` when a tag `v<version>` is pushed; the tag must match the version in the workspace `Cargo.toml`, the only place the version is set (`tauri.conf.json` inherits it and must not set its own). The workflow builds the macOS zips (arm64, x86_64), the Linux AppImages and plain binaries (x86_64, aarch64) and the Windows executable (x86_64), writes `SHA256SUMS`, which the in-app updater requires, and publishes them as the latest GitHub release.
+Releases are built by `.github/workflows/release.yml` when a tag `v<version>` is pushed; the tag must match the version in the workspace `Cargo.toml`, the only place the version is set (`tauri.conf.json` inherits it and must not set its own). The workflow calls the shared Tauri build workflow of [dfuchss/actions](https://github.com/dfuchss/actions/wiki/Tauri-Workflows): it builds the macOS zips (arm64, x86_64), the Linux AppImages and plain binaries (x86_64, aarch64) and the Windows executable (x86_64), writes `SHA256SUMS`, which the in-app updater requires, and publishes them as the latest GitHub release. It does not run the checks again: the tagged commit is on `main`, where they already passed.
 
 ## Changelog
 
@@ -45,12 +45,10 @@ Two to four lines of highlights: what this version is about, for someone who rea
 
 ## Release notes
 
-`.github/scripts/release-notes.sh <tag>` builds the release notes: the tag's `CHANGELOG.md` section, then `.github/release-install.md` (the download overview with links to the tag's files and the install steps per platform; `{{version}}` and `{{tag}}` are replaced). The release workflow publishes them and fails if the section is missing or empty. To preview them:
+The release workflow builds the release notes from the version's `CHANGELOG.md` section, then `.github/release-install.md` (the download overview with links to the tag's files and the install steps per platform; `{{version}}` and `{{tag}}` are replaced), and fails if the section is missing or empty.
 
-```sh
-.github/scripts/release-notes.sh v0.3.0
-```
+To preview a release, run the release workflow by hand (Actions > release > Run workflow, or `gh workflow run release.yml --ref <branch>`): this dry run builds everything for the version in `Cargo.toml` without publishing and keeps the files, `SHA256SUMS` and `release-notes.md` as the run's artifact `release-v<version>`.
 
 ## Wiki
 
-The pages of this wiki live in `docs/` of the repository; `.github/workflows/docs.yml` mirrors them into the wiki on every push to `main` that changes `docs/`. Edit them there, not in the wiki: the next run replaces the wiki's content. Links to the repository use a placeholder for its name, which the workflow fills in.
+The pages of this wiki live in `docs/` of the repository; `.github/workflows/docs.yml` (the shared docs workflow of dfuchss/actions) mirrors them into the wiki on every push to `main` that changes `docs/`. Edit them there, not in the wiki: the next run replaces the wiki's content. Links to the repository use a placeholder for its name, which the workflow fills in.

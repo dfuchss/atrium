@@ -1,7 +1,8 @@
 name: docs
 
-# Mirrors docs/ into the repository's GitHub wiki: Home.md is the start page, _Sidebar.md the
-# navigation. The wiki's own content is replaced on every run, so edit the pages in docs/.
+# Mirrors docs/ into the repository's GitHub wiki with the shared workflow (dfuchss/actions): Home.md is the start page,
+# _Sidebar.md the navigation. The wiki's own content is replaced on every run, so edit the pages in docs/. Needs the
+# secret PAT_TOKEN.
 on:
   push:
     branches: [main]
@@ -13,24 +14,5 @@ permissions:
 
 jobs:
   wiki:
-    name: Publish wiki
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      # The wiki is a repository of its own; GITHUB_TOKEN cannot push to it.
-      - uses: actions/checkout@v7
-        with:
-          repository: ${{ github.repository }}.wiki
-          path: wiki
-          token: ${{ secrets.PAT_TOKEN }}
-      - name: Replace the wiki pages
-        run: |
-          find wiki -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-          cp -r docs/. wiki/
-          # Links to the repository use the placeholder <<REPO>>.
-          find wiki -name '*.md' -not -path 'wiki/.git/*' -exec sed -i "s|<<REPO>>|${GITHUB_REPOSITORY}|g" {} +
-      - name: Push the wiki
-        uses: stefanzweifel/git-auto-commit-action@v7
-        with:
-          repository: wiki
-          commit_message: Update the wiki from ${{ github.sha }}
+    uses: dfuchss/actions/.github/workflows/docs.yml@main
+    secrets: inherit

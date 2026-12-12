@@ -9,7 +9,7 @@ git clone https://github.com/<<REPO>>.git
 cd atrium/app/src-tauri
 ```
 
-Then follow the section of your platform. `cargo tauri dev` runs Atrium with a live-reloading UI everywhere. The checks every commit must pass are in [Checks](Checks).
+CI uses Trunk 0.22.2 and the Tauri CLI 2.13.0. Then follow the section of your platform. `cargo tauri dev` runs Atrium with a live-reloading UI everywhere. The checks every commit must pass are in [Checks](Checks).
 
 ## macOS
 

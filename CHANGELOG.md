@@ -9,6 +9,12 @@ platform (see [Releasing](https://github.com/dfuchss/atrium/wiki/Releasing#chang
 
 ## [Unreleased]
 
+### Fixed
+
+#### Linux
+
+- The settings, the dialog to add a service and the services open again after the update of the app framework, and the sidebar and the shown service follow the window when it is resized
+
 ## 0.7.0
 
 Downloads can ask where to save them: a new option in Settings → General opens a save dialog for each download instead of saving it straight into Downloads. Dragging a file onto a page, for example into a chat to send it, works again on macOS and Linux, and on macOS in every account, not only the one opened last.

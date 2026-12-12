@@ -3,8 +3,8 @@
 //! typed differently on one platform fails the build on every platform, not only in that
 //! platform's CI. Everything else of the host is shared. What the platforms other than macOS
 //! share lives here too: the per-account web data folders (`web_data`) and the single-instance
-//! guard (`single_instance`); macOS and Windows share the child webviews Tauri lays out by
-//! itself (`child_views`).
+//! guard (`single_instance`). Every platform shares the child webviews Tauri lays out by itself
+//! (`child_views`).
 //!
 //! [`with_platform_webview`] runs a job on the engine's own webview, for the calls Tauri has no
 //! API for.
@@ -23,7 +23,6 @@ use tauri::{
 
 use crate::{Feed, Logger};
 
-#[cfg(not(target_os = "linux"))]
 mod child_views;
 #[cfg(target_os = "linux")]
 mod linux;
@@ -36,7 +35,6 @@ mod web_data;
 #[cfg(windows)]
 mod windows;
 
-#[cfg(not(target_os = "linux"))]
 pub(crate) use child_views::place;
 #[cfg(windows)]
 pub(crate) use child_views::set_visible;

@@ -1,5 +1,5 @@
-//! Child webviews that Tauri lays out by itself (all but Linux, where GTK needs a layout of
-//! Atrium's): added at their bounds, moved, resized, shown and hidden through Tauri.
+//! Child webviews that Tauri lays out by itself: added at their bounds, moved, resized, shown
+//! and hidden through Tauri (on Linux shown and hidden by Atrium, see there).
 
 use domain::Bounds;
 use domain::ports::PortResult;
@@ -30,6 +30,7 @@ pub(crate) fn place<R: Runtime>(webview: &Webview<R>, bounds: Bounds) -> PortRes
 }
 
 /// Shows or hides the child webview `webview`.
+#[cfg(not(target_os = "linux"))]
 pub(crate) fn set_visible<R: Runtime>(webview: &Webview<R>, visible: bool) -> PortResult {
     if visible {
         webview.show().map_err(port_err)

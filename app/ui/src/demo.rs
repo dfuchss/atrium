@@ -119,6 +119,7 @@ fn demo_account(
             custom_css: None,
             allow_media: None,
             app_hosts: vec![],
+            show_label: false,
         },
     }
 }

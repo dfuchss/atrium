@@ -235,6 +235,9 @@ pub struct AccountSettings {
     /// Show the unread badge on the sidebar icon.
     #[serde(default = "yes")]
     pub show_badge: bool,
+    /// Show the label on the sidebar icon, e.g. to tell several accounts of one service apart.
+    #[serde(default)]
+    pub show_label: bool,
     /// Overrides `AppSettings::badge_style`; None = use the global setting.
     #[serde(default)]
     pub badge_style: Option<BadgeStyle>,

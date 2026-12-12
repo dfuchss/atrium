@@ -93,8 +93,11 @@ fn AccountButton(snapshot: ReadSignal<Snapshot>, drag: DragState, id: Uuid) -> i
                 let show_badge = account.settings.shows_badge(badge_when_muted.get());
                 let muted = account.settings.muted;
                 let hibernated = account.settings.enabled && account.hibernated;
+                let label = (account.settings.show_label && !account.settings.label.trim().is_empty())
+                    .then(|| account.settings.label.trim().to_string());
                 view! {
                     {account_icon(&account, false)}
+                    {label.map(|label| view! { <span class="label-mark">{label}</span> })}
                     {show_badge.then(|| match account.settings.badge_style.unwrap_or(global_badge_style.get()).badge(account.unread, account.indirect) {
                         Badge::Count(count) => view! { <span class="badge">{badge_text(count)}</span> }.into_any(),
                         Badge::UrgentDot => view! { <span class="dot urgent"></span> }.into_any(),

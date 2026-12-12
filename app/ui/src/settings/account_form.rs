@@ -82,6 +82,7 @@ struct AccountDraft {
     /// `None`: the global setting.
     dock_badge: RwSignal<Option<DockBadgeMode>>,
     enabled: RwSignal<bool>,
+    show_label: RwSignal<bool>,
     start_asleep: RwSignal<bool>,
     /// "" (global setting), "system" or "app".
     link_target: RwSignal<&'static str>,
@@ -110,6 +111,7 @@ impl AccountDraft {
             badge_style: RwSignal::new(settings.badge_style),
             dock_badge: RwSignal::new(settings.dock_badge),
             enabled: RwSignal::new(settings.enabled),
+            show_label: RwSignal::new(settings.show_label),
             start_asleep: RwSignal::new(settings.start_asleep),
             link_target: RwSignal::new(match settings.link_target {
                 None => "",
@@ -161,6 +163,7 @@ impl AccountDraft {
             dock_badge: self.dock_badge.get_untracked(),
             user_agent: self.user_agent.value(UNSET_USER_AGENT),
             enabled: self.enabled.get_untracked(),
+            show_label: self.show_label.get_untracked(),
             link_target: match self.link_target.get_untracked() {
                 "system" => Some(LinkTarget::SystemBrowser),
                 "app" => Some(LinkTarget::AppWindow),
@@ -233,6 +236,7 @@ pub(super) fn EditForm(
             })}
             <Toggle label="Enabled" hint="Disabled accounts keep their login but are not loaded." checked=draft.enabled on_change=move |enabled| draft.enabled.set(enabled) />
             <Toggle label="Notifications" checked=draft.notifications on_change=move |enabled| draft.notifications.set(enabled) />
+            <Toggle label="Label on icon" checked=draft.show_label on_change=move |enabled| draft.show_label.set(enabled) />
             <Toggle label="Unread badge" checked=draft.show_badge on_change=move |enabled| draft.show_badge.set(enabled) />
             <Row label="Badge style">
                 <div class="btn-group seg">

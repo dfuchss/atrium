@@ -4,13 +4,13 @@
 mod drag;
 
 use leptos::prelude::*;
-use protocol::{Badge, Snapshot, UiCommand, UpdateStatus};
+use protocol::{Badge, Snapshot, UiCommand};
+use tauri_self_update_leptos::{UpdateStatus, use_update_status};
 use uuid::Uuid;
 
 use crate::commands::send_command;
 use crate::glyphs::{ICON_BELL, ICON_BELL_OFF, ICON_GEAR, ICON_PLUS};
 use crate::settings::{Tab, open_dialog};
-use crate::update::UpdateStatusSignal;
 use crate::widgets::{Icon, account_by_id, account_icon};
 use drag::{DragState, drag_style};
 
@@ -113,7 +113,7 @@ fn AccountButton(snapshot: ReadSignal<Snapshot>, drag: DragState, id: Uuid) -> i
 #[component]
 fn SidebarTools(snapshot: ReadSignal<Snapshot>) -> impl IntoView {
     let dnd = Memo::new(move |_| snapshot.with(|snapshot| snapshot.settings.dnd));
-    let UpdateStatusSignal(update_status) = expect_context::<UpdateStatusSignal>();
+    let update_status = use_update_status();
     let has_update = Memo::new(move |_| {
         update_status.with(|status| status.as_ref().is_some_and(UpdateStatus::has_update))
     });

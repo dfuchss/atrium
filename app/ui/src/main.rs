@@ -16,13 +16,13 @@ mod service_api;
 mod settings;
 mod sidebar;
 mod tauri;
-mod update;
 mod widgets;
 
 use leptos::prelude::*;
 use protocol::{
     CMD_UI_COMMAND, EVENT_SNAPSHOT, OperatingSystem, SCRIPT_DIALOG_QUERY, Snapshot, UiCommand,
 };
+use tauri_self_update_leptos::{provide_offline_update_status, provide_update_status};
 
 use crate::commands::{Dispatch, send_command};
 use crate::query::query_param;
@@ -96,9 +96,12 @@ fn App() -> impl IntoView {
     provide_context(Dispatch(set_snapshot));
     provide_context(ui_state);
     platform_texts::provide(snapshot);
-    let (update_status, set_update_status) = signal(None::<protocol::UpdateStatus>);
-    update::connect_updates(set_update_status);
-    provide_context(update::UpdateStatusSignal(update_status));
+    // `?demo` wins over a present `window.__TAURI__`, as everywhere else.
+    if query::is_demo() {
+        provide_offline_update_status();
+    } else {
+        provide_update_status();
+    }
 
     let on_key = window_event_listener(leptos::ev::keydown, move |event| {
         if event.key() == "Escape" && snapshot.with_untracked(|snapshot| snapshot.dialog_open) {

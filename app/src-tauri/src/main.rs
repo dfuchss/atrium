@@ -30,6 +30,7 @@ use protocol::{AppInfo, OperatingSystem, Snapshot, UiCommand};
 use store_fs::FsStore;
 use tauri::{App, AppHandle, Manager, RunEvent, State, Wry};
 use tauri_plugin_autostart::MacosLauncher;
+use tauri_plugin_self_update::helper;
 
 use crate::dev_hooks::DevHooks;
 use crate::main_window::{MAIN_WINDOW, build_window_with_sidebar, watch_main_window};
@@ -61,8 +62,6 @@ macro_rules! with_commands {
             desktop::install_desktop_entry => CMD_INSTALL_DESKTOP_ENTRY,
             desktop::uninstall_desktop_entry => CMD_UNINSTALL_DESKTOP_ENTRY,
             desktop::list_browsers => CMD_LIST_BROWSERS,
-            updates::update_command => CMD_UPDATE_COMMAND,
-            updates::get_update_status => CMD_GET_UPDATE_STATUS,
         }
     };
 }
@@ -274,7 +273,7 @@ fn setup(
     let config_dir = config_dir(app, dev, &host)?;
     let store = FsStore::new(config_dir.clone());
     app.manage(FsStore::new(config_dir.clone()));
-    updates::start(app, &config_dir, host.log_sink(), dev.release_dir.clone())?;
+    updates::register(app, &config_dir, host.log_sink(), dev.release_dir.clone())?;
     app.manage(desktop::DesktopLog(host.log_sink()));
     let load = load_persisted(&store, &host);
     let read_only = load.is_read_only();
@@ -358,8 +357,8 @@ fn builder_with_plugins(dev: &DevHooks) -> tauri::Builder<Wry> {
 
 fn main() {
     host_tauri::clean_launch_environment();
-    // Started as the update helper (see `updater::helper`): swap the bundle, never open a window.
-    if let Some(exit_code) = updater::helper::run_if_requested() {
+    // Started as the update helper (see `helper`): swap the bundle, never open a window.
+    if let Some(exit_code) = helper::run_if_requested(&updates::identity()) {
         std::process::exit(exit_code);
     }
     let dev = DevHooks::from_env();
@@ -394,8 +393,6 @@ fn main() {
         // Dock icon click: bring a hidden (closed to background / started hidden) window back.
         #[cfg(target_os = "macos")]
         RunEvent::Reopen { .. } => main_window::show_main_window(app),
-        // "Restart/Quit and update": the helper swaps the bundle once this process is gone.
-        RunEvent::Exit => updates::launch_pending_helper(app),
         // Any other exit request (e.g. the last window went away) unloads the pages first; the
         // request `graceful_quit` ends with passes. The predefined Quit (`terminate:`, still used
         // by the Dock menu and at logout) skips this event, hence the custom Quit menu items.

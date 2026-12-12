@@ -1,7 +1,7 @@
 //! Minimal bridge to `window.__TAURI__` (withGlobalTauri).
 
 use js_sys::{Function, Promise, Reflect};
-use protocol::{CMD_GET_SNAPSHOT, CMD_GET_UPDATE_STATUS, Snapshot, UpdateStatus};
+use protocol::{CMD_GET_SNAPSHOT, Snapshot};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use wasm_bindgen::prelude::*;
@@ -48,7 +48,7 @@ pub(crate) async fn call<R: DeserializeOwned>(
     serde_wasm_bindgen::from_value(payload).map_err(|error| error.to_string())
 }
 
-/// Sends a `UiCommand`, an `UpdateCommand` or a `TransferCommand` to the backend command
+/// Sends a `UiCommand` or a `TransferCommand` to the backend command
 /// `command`; errors are logged to the console.
 pub(crate) async fn send(command: &str, payload: impl Serialize) {
     #[derive(Serialize)]
@@ -70,12 +70,6 @@ async fn fetch<R: DeserializeOwned>(command: &str) -> Option<R> {
 
 pub(crate) async fn get_snapshot() -> Option<Snapshot> {
     fetch(CMD_GET_SNAPSHOT).await
-}
-
-pub(crate) async fn get_update_status() -> Option<UpdateStatus> {
-    fetch::<Option<UpdateStatus>>(CMD_GET_UPDATE_STATUS)
-        .await
-        .flatten()
 }
 
 /// Subscribes to the backend event `event` for the lifetime of the page.

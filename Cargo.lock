@@ -241,8 +241,8 @@ dependencies = [
  "tauri-plugin-dialog",
  "tauri-plugin-notification",
  "tauri-plugin-opener",
+ "tauri-plugin-self-update",
  "tempfile",
- "updater",
  "uuid",
 ]
 
@@ -255,6 +255,7 @@ dependencies = [
  "protocol",
  "serde",
  "serde-wasm-bindgen",
+ "tauri-self-update-leptos",
  "uuid",
  "wasm-bindgen",
  "wasm-bindgen-futures",
@@ -4760,6 +4761,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "tauri-plugin-self-update"
+version = "0.1.1"
+source = "git+https://github.com/dfuchss/tauri-self-update?tag=v0.1.1#55bfa8d1c3c88f124e9160af8ab625fa4b0566a8"
+dependencies = [
+ "tauri",
+ "tauri-plugin",
+ "tauri-plugin-opener",
+ "tauri-self-update",
+ "tauri-self-update-protocol",
+]
+
+[[package]]
 name = "tauri-plugin-single-instance"
 version = "2.5.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4823,6 +4836,43 @@ dependencies = [
  "webview2-com",
  "windows",
  "wry",
+]
+
+[[package]]
+name = "tauri-self-update"
+version = "0.1.1"
+source = "git+https://github.com/dfuchss/tauri-self-update?tag=v0.1.1#55bfa8d1c3c88f124e9160af8ab625fa4b0566a8"
+dependencies = [
+ "plist",
+ "serde",
+ "serde_json",
+ "sha2 0.11.3",
+ "tauri-self-update-protocol",
+ "ureq",
+ "xattr",
+]
+
+[[package]]
+name = "tauri-self-update-leptos"
+version = "0.1.1"
+source = "git+https://github.com/dfuchss/tauri-self-update?tag=v0.1.1#55bfa8d1c3c88f124e9160af8ab625fa4b0566a8"
+dependencies = [
+ "js-sys",
+ "leptos",
+ "serde",
+ "serde-wasm-bindgen",
+ "tauri-self-update-protocol",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
+]
+
+[[package]]
+name = "tauri-self-update-protocol"
+version = "0.1.1"
+source = "git+https://github.com/dfuchss/tauri-self-update?tag=v0.1.1#55bfa8d1c3c88f124e9160af8ab625fa4b0566a8"
+dependencies = [
+ "serde",
 ]
 
 [[package]]
@@ -5249,21 +5299,6 @@ name = "untrusted"
 version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
-
-[[package]]
-name = "updater"
-version = "0.7.0"
-dependencies = [
- "fs-util",
- "plist",
- "protocol",
- "serde",
- "serde_json",
- "sha2 0.11.3",
- "tempfile",
- "ureq",
- "xattr",
-]
 
 [[package]]
 name = "ureq"

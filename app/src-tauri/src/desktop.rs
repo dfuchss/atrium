@@ -11,7 +11,7 @@
 
 use protocol::{BrowserChoice, DesktopEntryState};
 use tauri::{AppHandle, State};
-use updater::LogSink;
+use tauri_plugin_self_update::LogSink;
 
 /// The host log, for an icon announcement that failed (Linux) or a changed shortcut
 /// (Windows).

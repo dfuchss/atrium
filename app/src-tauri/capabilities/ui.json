@@ -3,5 +3,5 @@
   "identifier": "ui",
   "description": "Only the local sidebar webview may talk to Rust. Service webviews get no capability.",
   "webviews": ["ui"],
-  "permissions": ["core:default"]
+  "permissions": ["core:default", "self-update:default"]
 }

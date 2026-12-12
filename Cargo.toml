@@ -7,7 +7,6 @@ members = [
     "crates/store-fs",
     "crates/platform-ffi",
     "crates/host-tauri",
-    "crates/updater",
     "app/src-tauri",
     "app/ui",
 ]
@@ -19,7 +18,6 @@ default-members = [
     "crates/store-fs",
     "crates/platform-ffi",
     "crates/host-tauri",
-    "crates/updater",
     "app/src-tauri",
 ]
 
@@ -39,7 +37,8 @@ domain = { path = "crates/domain" }
 store-fs = { path = "crates/store-fs" }
 platform-ffi = { path = "crates/platform-ffi" }
 host-tauri = { path = "crates/host-tauri" }
-updater = { path = "crates/updater" }
+tauri-plugin-self-update = { git = "https://github.com/dfuchss/tauri-self-update", tag = "v0.1.1" }
+tauri-self-update-leptos = { git = "https://github.com/dfuchss/tauri-self-update", tag = "v0.1.1" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 toml = "1"

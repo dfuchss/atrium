@@ -5,12 +5,13 @@ use protocol::{
     AfterWake, BadgeStyle, DockBadgeMode, IconSize, LinkTarget, Snapshot, Theme, UiCommand,
 };
 
+use tauri_self_update_leptos::{Labels, UpdatesSection};
+
 use super::browser_row::BrowserRow;
 use super::{Setting, app_toggle, setting_radio, setting_segment};
 use crate::commands::{send_command, update_settings};
 use crate::desktop::DesktopIntegration;
 use crate::platform_texts;
-use crate::update::UpdateSection;
 use crate::widgets::{
     HIBERNATE_MINUTES, Row, after_wake_options, badge_style_label, dock_badge_label, minutes_label,
     number_options,
@@ -174,6 +175,6 @@ pub(super) fn AboutTab(snapshot: ReadSignal<Snapshot>) -> impl IntoView {
                 <Row label="Web process sandbox">{state}</Row>
             })}
         </div>
-        <UpdateSection />
+        <UpdatesSection labels=Labels::english("Atrium") />
     }
 }

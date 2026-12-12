@@ -12,7 +12,6 @@ mod script_dialog;
 mod services;
 mod settings;
 mod snapshot;
-mod update;
 
 pub use commands::*;
 pub use desktop::*;
@@ -20,7 +19,6 @@ pub use script_dialog::*;
 pub use services::*;
 pub use settings::*;
 pub use snapshot::*;
-pub use update::*;
 
 pub const CMD_UI_COMMAND: &str = "ui_command";
 pub const CMD_GET_SNAPSHOT: &str = "get_snapshot";

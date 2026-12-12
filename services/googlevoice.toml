@@ -1,0 +1,35 @@
+id = "googlevoice"
+name = "Google Voice"
+color = "#34A853"
+# Start at Google's sign-in, which continues straight to Voice's Messages when signed in. Voice itself
+# sends signed-out visitors to a product page whose "Sign in" opens a new window, which
+# goes to the system browser, so the login would never reach the account.
+url = "https://accounts.google.com/ServiceLogin?service=grandcentral&continue=https://voice.google.com/u/0/messages"
+# Google's sign-in refuses the web view's bare user agent; it accepts a desktop browser's.
+user_agent = "webkit"
+# www.gstatic.com serves Voice's site icon.
+internal_hosts = ["voice.google.com", "accounts.google.com", "www.gstatic.com"]
+allow_media = true
+
+[unread]
+# Voice shows no count in its title: add up the badges on its Calls, Messages and Voicemail
+# navigation items, found by their link, label or test id rather than by layout classes.
+# No value until the navigation has rendered.
+poll = '''(() => {
+  const kinds = /\b(calls|messages|voicemail)\b/i;
+  const items = [...document.querySelectorAll('a, button, [role="tab"], [role="link"], [role="button"]')]
+    .filter((e) => /\/(calls|messages|voicemail)\/?$/i.test(e.getAttribute('href') || '')
+      || /^(calls|messages|voicemail)\b/i.test(e.getAttribute('aria-label') || '')
+      || /sidenav-(calls|messages|voicemail)/i.test(e.getAttribute('gv-test-id') || ''));
+  if (!items.length) return;
+  const counts = {};
+  for (const e of items) {
+    const label = [e.getAttribute('href'), e.getAttribute('aria-label'), e.getAttribute('gv-test-id')].join(' ');
+    const kind = (label.match(kinds) || [''])[0].toLowerCase();
+    if (!kind || counts[kind]) continue;
+    const leaf = [...e.querySelectorAll('*')].find((c) => !c.children.length && /^\d+$/.test(c.textContent.trim()));
+    const aria = (e.getAttribute('aria-label') || '').match(/(\d+)/);
+    counts[kind] = leaf ? parseInt(leaf.textContent, 10) : aria ? parseInt(aria[1], 10) : 0;
+  }
+  return Object.values(counts).reduce((sum, n) => sum + n, 0);
+})()'''

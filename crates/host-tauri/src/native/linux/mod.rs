@@ -1,21 +1,20 @@
-//! Linux (`WebKitGTK` 4.1, GTK 3): a web data folder per account, child webviews laid out in a
-//! `gtk::Layout`, and Atrium's own JavaScript dialogs (`dialogs`). Resumes from suspend
-//! come from logind (`resume`). Keyboard shortcuts (`shortcuts`), the browser for links
+//! Linux (`WebKitGTK` 4.1, GTK 3): a web data folder per account, child webviews that Tauri
+//! lays out (`child_views`), and Atrium's own JavaScript dialogs (`dialogs`). Resumes from
+//! suspend come from logind (`resume`). Keyboard shortcuts (`shortcuts`), the browser for links
 //! (`browsers`) and the appearance (`theme`) have a module each.
 //!
-//! Layout: Tauri builds every child webview into the window's vertical `gtk::Box`, where wry
-//! packs it to fill (the views would stack) and cannot move or resize it. So each new child
-//! webview is moved into a `gtk::Layout` that fills that box (one per window, made on first
-//! use) and placed there; unlike a `gtk::Fixed`, a layout lets the window shrink below its
-//! children.
+//! Layout: Tauri builds every child webview into a `gtk::Fixed` of its own that fills the window
+//! and asks for no room, so the window can shrink below its children; wry places the webview at
+//! its bounds there. A webview anywhere else could not be placed, which is logged once.
 //!
 //! Visibility: a window's `show` (tao: `gtk_widget_show_all`) would also show every hidden
-//! view, above the sidebar (a layout draws its children in the order they were added) and so
-//! above the settings dialog. So the adopted views do not take part in a `show_all`
+//! view, above the sidebar (a `gtk::Fixed` draws its children in the order they were added) and
+//! so above the settings dialog. So the child views do not take part in a `show_all`
 //! (`no_show_all`) and [`set_visible`] shows and hides them itself, since wry shows with
 //! `show_all` too.
 
 use std::convert::Infallible;
+use std::sync::Once;
 use std::time::Duration;
 
 use domain::ports::PortResult;
@@ -23,11 +22,11 @@ use domain::{Bounds, DockBadge};
 use gtk::prelude::*;
 use tauri::webview::NewWindowFeatures;
 use tauri::{
-    AppHandle, LogicalPosition, LogicalSize, Manager, Runtime, Webview, WebviewBuilder,
-    WebviewWindowBuilder, Window,
+    AppHandle, LogicalSize, Manager, Runtime, Webview, WebviewBuilder, WebviewWindowBuilder, Window,
 };
 use webkit2gtk::{WebProcessTerminationReason, WebViewExt};
 
+use super::child_views::add_child_at;
 use super::with_platform_webview;
 use crate::labels::view_account;
 use crate::{Feed, Input, Logger, port_err};
@@ -107,67 +106,42 @@ pub(crate) const USES_APP_MENU: bool = false;
 /// A popup (a related view of its opener) runs its opener's user scripts, not its own.
 pub(crate) const POPUPS_RUN_OPENER_SCRIPTS: bool = true;
 
-/// Logical pixels as GTK takes them.
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "window coordinates are far inside the i32 range"
-)]
-fn px(logical: f64) -> i32 {
-    logical.round() as i32
-}
-
-/// The `gtk::Layout` in `vbox`, made and packed to fill it on first use.
-fn layout_in(vbox: &gtk::Box) -> gtk::Layout {
-    let existing = vbox
-        .children()
-        .into_iter()
-        .find_map(|child| child.downcast::<gtk::Layout>().ok());
-    existing.unwrap_or_else(|| {
-        let layout = gtk::Layout::new(None::<&gtk::Adjustment>, None::<&gtk::Adjustment>);
-        vbox.pack_start(&layout, true, true, 0);
-        layout.show();
-        layout
-    })
-}
-
-/// Moves `widget` to `bounds` in its layout and gives it that size.
-fn put(widget: &gtk::Widget, layout: &gtk::Layout, bounds: Bounds) {
-    layout.move_(widget, px(bounds.x), px(bounds.y));
-    widget.set_size_request(px(bounds.width), px(bounds.height));
-}
-
-/// Moves `webview` from the window's box, where wry packed it, into the window's layout at
-/// `bounds` (on the main thread, like every webview call).
-fn adopt<R: Runtime>(webview: &Webview<R>, bounds: Bounds) -> tauri::Result<()> {
-    webview.with_webview(move |platform| {
-        let widget = platform.inner().upcast::<gtk::Widget>();
-        let Some(vbox) = widget
-            .parent()
-            .and_then(|parent| parent.downcast::<gtk::Box>().ok())
-        else {
-            return;
-        };
-        let layout = layout_in(&vbox);
-        vbox.remove(&widget);
-        widget.set_no_show_all(true);
-        layout.put(&widget, px(bounds.x), px(bounds.y));
-        widget.set_size_request(px(bounds.width), px(bounds.height));
-    })
-}
-
-/// Adds `builder` as a child webview of `window` at `bounds`.
+/// Adds `builder` as a child webview of `window` at `bounds`, left out of the window's
+/// `show_all` (see the module documentation).
 pub(crate) fn add_child<R: Runtime>(
     window: &Window<R>,
     builder: WebviewBuilder<R>,
     bounds: Bounds,
 ) -> tauri::Result<Webview<R>> {
-    let webview = window.add_child(
-        builder,
-        LogicalPosition::new(bounds.x, bounds.y),
-        LogicalSize::new(bounds.width, bounds.height),
-    )?;
-    adopt(&webview, bounds)?;
+    let webview = add_child_at(window, builder, bounds)?;
+    let (app, label) = (window.app_handle().clone(), webview.label().to_string());
+    webview.with_webview(move |platform| {
+        let widget = platform.inner().upcast::<gtk::Widget>();
+        widget.set_no_show_all(true);
+        if let Some(parent) = unplaceable_in(&widget) {
+            report_unplaceable(&app, &label, &parent);
+        }
+    })?;
     Ok(webview)
+}
+
+/// What `widget` is in, unless it is the `gtk::Fixed` where wry places it at its bounds.
+fn unplaceable_in(widget: &gtk::Widget) -> Option<String> {
+    match widget.parent() {
+        Some(parent) if parent.is::<gtk::Fixed>() => None,
+        Some(parent) => Some(parent.type_().name().to_string()),
+        None => Some("no container".to_string()),
+    }
+}
+
+/// Logs, once per run, that the child webview `label` is in `parent` and cannot be placed.
+fn report_unplaceable<R: Runtime>(app: &AppHandle<R>, label: &str, parent: &str) {
+    static REPORTED: Once = Once::new();
+    REPORTED.call_once(|| {
+        Logger::new(app).log(&format!(
+            "[{label}] child webview is in {parent}, not in a gtk::Fixed: it cannot be placed"
+        ));
+    });
 }
 
 /// Whether a terminated web process is worth a reload: not when Atrium ended it itself.
@@ -224,21 +198,6 @@ pub(crate) fn build_service_view<R: Runtime>(
     add_child(window, builder, bounds).map_err(port_err)
 }
 
-/// Moves and resizes the child webview `webview` to `bounds` in its layout.
-pub(crate) fn place<R: Runtime>(webview: &Webview<R>, bounds: Bounds) -> PortResult {
-    webview
-        .with_webview(move |platform| {
-            let widget = platform.inner().upcast::<gtk::Widget>();
-            if let Some(layout) = widget
-                .parent()
-                .and_then(|parent| parent.downcast::<gtk::Layout>().ok())
-            {
-                put(&widget, &layout, bounds);
-            }
-        })
-        .map_err(port_err)
-}
-
 /// Stacking of a new service view matters on macOS only (see there).
 #[expect(
     clippy::unnecessary_wraps,
@@ -252,8 +211,17 @@ pub(crate) fn stack_new_view<R: Runtime>(_webview: &Webview<R>, _visible: bool) 
 /// Tauri's `show` (wry: `gtk_widget_show_all`) leaves alone.
 pub(crate) fn set_visible<R: Runtime>(webview: &Webview<R>, visible: bool) -> PortResult {
     webview
-        .with_webview(move |platform| platform.inner().set_visible(visible))
+        .with_webview(move |platform| show_or_hide(&platform.inner(), visible))
         .map_err(port_err)
+}
+
+/// Shows or hides `widget`. GTK keeps the size a hidden widget had, so a shown one is laid out
+/// anew: it takes the bounds it was given while hidden (as wry does when it shows a webview).
+fn show_or_hide(widget: &impl IsA<gtk::Widget>, visible: bool) {
+    widget.set_visible(visible);
+    if visible {
+        widget.queue_resize();
+    }
 }
 
 /// Reloads `webview` bypassing the cache: every resource is revalidated with the server.

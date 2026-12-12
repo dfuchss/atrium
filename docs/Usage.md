@@ -25,6 +25,7 @@ Open the settings with the gear button or <kbd>⌘</kbd><kbd>,</kbd> (<kbd>Ctrl<
 | Enabled | Disabled accounts keep their login but are not loaded. |
 | Notifications | Off mutes the account: no notifications, and not counted in the badge. |
 | Unread badge | The unread badge on the sidebar icon, with its own style: *Global*, *Count*, *Dot* or *Urgent only*. |
+| Ring when playing sound | While the page plays sound (an incoming call, for example), its sidebar icon rings and the dock icon bounces (the taskbar button flashes on Windows and Linux) until Atrium is focused; after 2 seconds a notification "Ringing" also appears (not for an account with notifications off). Not while the account is in a call itself or *Do not disturb* is on. |
 | Dock badge mode | The global *Dock badge* setting for this account: *Global*, *Unread count and dot*, *Unread count only* or *Off*. *Off* keeps this account out of the badge. |
 | Open links in | Where links that open a new window go: *Use global setting*, *System browser* or *App window*. |
 | Icon | *Use site icon* or *Refresh site icon*; a [Simple Icons](https://simpleicons.org/) slug (a brand glyph on the service colour); or an image URL or file. Precedence: custom image, Simple Icon, site icon, initials. |
@@ -61,7 +62,7 @@ Below them, *Service definition files* lists the TOML files of the services fold
 
 ### Notifications
 
-*Do not disturb* suppresses all notifications and mutes the sounds of the services, except for a service in a call (microphone or camera on; see [Windows](Windows#known-limitations)). *Message preview* shows the message text (otherwise only "New message"), *Play sound* plays the notification sound. *Badge when muted* keeps or hides the sidebar badge of accounts with notifications off.
+*Do not disturb* suppresses all notifications and mutes the sounds of the services, except for a service in a call (microphone or camera on; see [Windows](Windows#known-limitations)). *Message preview* shows the message text (otherwise only "New message"), *Play sound* plays the notification sound. *Badge when muted* keeps or hides the sidebar badge of accounts with notifications off. *Shake window when ringing* also shakes the window every few seconds while an account rings (see *Ring when playing sound*) and Atrium is not focused. A 🔊 on a sidebar icon shows that the page plays sound.
 
 *Sidebar badges*: *Count*, *Dot* or *Urgent only*. Mentions and direct messages show red, with their number or as a dot; other unread messages show a white dot. *Urgent only* shows the red number and hides the white dot.
 

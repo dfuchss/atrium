@@ -22,13 +22,16 @@
 //! It also builds the `WebKit` configuration of service webviews (`configuration`), which
 //! needs the same Objective-C calls, reports display wakes (`wake`), reloads webviews from
 //! their origin (`reload`), stacks the shown one on top for drag and drop (`stacking`), mutes their
-//! audio (`audio`) and observes their microphone and camera capture (`capture`).
+//! audio (`audio`), observes their microphone and camera capture (`capture`) and whether they
+//! play sound (`playing_audio`), and bounces the dock icon (`attention`).
 //!
 //! Every `unsafe` block says why it is sound.
 
+mod attention;
 mod audio;
 mod capture;
 mod configuration;
+mod playing_audio;
 mod reload;
 mod stacking;
 mod wake;
@@ -57,9 +60,11 @@ use crate::{
     InstallError, PageOrigin, Presentation,
 };
 
+pub use attention::set_attention;
 pub use audio::set_audio_muted;
 pub use capture::observe_capture;
 pub use configuration::{forbid_automatic_windows, service_configuration};
+pub use playing_audio::observe_playing_audio;
 pub use reload::reload_from_origin;
 pub use stacking::{bring_to_front, send_to_back};
 pub use wake::observe_screens_wake;

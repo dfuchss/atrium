@@ -239,3 +239,139 @@ fn a_crashed_view_stops_counting_as_capturing() {
     let effects = core.handle(Input::WebProcessTerminated { account: id(1) });
     assert_eq!(audio_mutes(&effects), vec![(id(1), true)]);
 }
+
+fn attention(effects: &[Effect]) -> Vec<(bool, bool)> {
+    effects_of!(effects, Effect::SetAttention { active, shake } => (*active, *shake))
+}
+
+fn playing(core: &mut Core, n: u128, playing: bool) -> Vec<Effect> {
+    core.handle(Input::PlayingAudioChanged {
+        account: id(n),
+        playing,
+    })
+}
+
+fn ringing_account(n: u128) -> Account {
+    let mut account = account(n, "whatsapp", "A");
+    account.settings.sound_alert = true;
+    account
+}
+
+#[test]
+fn an_account_rings_while_its_page_plays_sound() {
+    let (mut core, _) = started(vec![ringing_account(1)]);
+    let effects = playing(&mut core, 1, true);
+    assert_eq!(attention(&effects), vec![(true, false)]);
+    let account = &last_snapshot(&effects).accounts[0];
+    assert!(account.playing_audio && account.ringing);
+    assert!(
+        attention(&playing(&mut core, 1, true)).is_empty(),
+        "unchanged"
+    );
+    let effects = playing(&mut core, 1, false);
+    assert_eq!(attention(&effects), vec![(false, false)]);
+    let account = &last_snapshot(&effects).accounts[0];
+    assert!(!account.playing_audio && !account.ringing);
+}
+
+#[test]
+fn without_the_setting_sound_is_shown_but_does_not_ring() {
+    let (mut core, _) = started(vec![account(1, "whatsapp", "A")]);
+    let effects = playing(&mut core, 1, true);
+    assert!(attention(&effects).is_empty());
+    let account = &last_snapshot(&effects).accounts[0];
+    assert!(account.playing_audio && !account.ringing);
+    let effects = update_account(&mut core, 1, |settings| settings.sound_alert = true);
+    assert_eq!(attention(&effects), vec![(true, false)]);
+}
+
+#[test]
+fn a_call_or_dnd_stops_the_ringing() {
+    let (mut core, _) = started(vec![ringing_account(1)]);
+    playing(&mut core, 1, true);
+    assert_eq!(
+        attention(&capture(&mut core, 1, true)),
+        vec![(false, false)]
+    );
+    assert_eq!(
+        attention(&capture(&mut core, 1, false)),
+        vec![(true, false)]
+    );
+    assert_eq!(attention(&set_dnd(&mut core, true)), vec![(false, false)]);
+    assert_eq!(attention(&set_dnd(&mut core, false)), vec![(true, false)]);
+}
+
+#[test]
+fn shake_follows_the_setting_while_ringing() {
+    let (mut core, _) = started(vec![ringing_account(1)]);
+    let shake = AppSettings {
+        shake_on_alert: true,
+        ..AppSettings::default()
+    };
+    let effects = core.handle(Input::Ui(UiCommand::UpdateSettings { settings: shake }));
+    assert!(attention(&effects).is_empty(), "not ringing");
+    assert_eq!(attention(&playing(&mut core, 1, true)), vec![(true, true)]);
+}
+
+#[test]
+fn unloading_the_view_ends_the_sound() {
+    let (mut core, _) = started(vec![account(1, "slack", "A"), ringing_account(2)]);
+    playing(&mut core, 2, true);
+    let effects = core.handle(Input::Ui(UiCommand::Hibernate { account: id(2) }));
+    assert_eq!(attention(&effects), vec![(false, false)]);
+    assert!(!last_snapshot(&effects).accounts[1].playing_audio);
+    assert!(
+        playing(&mut core, 2, true).is_empty(),
+        "late report ignored"
+    );
+}
+
+fn tick(core: &mut Core, now_ms: u64) -> Vec<Effect> {
+    core.handle(Input::Tick { now_ms })
+}
+
+fn ring_titles(effects: &[Effect]) -> Vec<(String, String)> {
+    notifies(effects)
+        .into_iter()
+        .map(|request| (request.title.clone(), request.body.clone()))
+        .collect()
+}
+
+#[test]
+fn a_ring_notifies_once_after_two_seconds() {
+    let (mut core, _) = started(vec![ringing_account(1)]);
+    tick(&mut core, 1_000);
+    assert!(notifies(&playing(&mut core, 1, true)).is_empty());
+    assert!(
+        notifies(&tick(&mut core, 2_000)).is_empty(),
+        "too short yet"
+    );
+    let effects = tick(&mut core, 3_000);
+    assert_eq!(
+        ring_titles(&effects),
+        vec![("WhatsApp (A)".to_string(), "Ringing".to_string())]
+    );
+    assert!(notifies(&effects)[0].shim_id.is_none());
+    assert!(
+        notifies(&tick(&mut core, 4_000)).is_empty(),
+        "once per ring"
+    );
+    playing(&mut core, 1, false);
+    tick(&mut core, 5_000);
+    playing(&mut core, 1, true);
+    tick(&mut core, 6_000);
+    assert_eq!(ring_titles(&tick(&mut core, 7_000)).len(), 1, "next ring");
+}
+
+#[test]
+fn a_short_sound_or_a_muted_account_does_not_notify() {
+    let (mut core, _) = started(vec![ringing_account(1)]);
+    tick(&mut core, 1_000);
+    playing(&mut core, 1, true);
+    tick(&mut core, 2_000);
+    playing(&mut core, 1, false);
+    assert!(notifies(&tick_range(&mut core, 3_000, 30_000)).is_empty());
+    update_account(&mut core, 1, |settings| settings.muted = true);
+    playing(&mut core, 1, true);
+    assert!(notifies(&tick_range(&mut core, 31_000, 60_000)).is_empty());
+}

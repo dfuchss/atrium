@@ -42,6 +42,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .dot { position: absolute; top: 3px; right: calc((var(--sidebar) - var(--icon)) / 2 - 2px); width: calc(var(--icon) * .23); height: calc(var(--icon) * .23); border-radius: 50%;
   background: #fff; border: 2px solid var(--bg); box-sizing: content-box; box-shadow: 0 0 0 1px var(--sub); }
 .dot.urgent { background: #e11d48; box-shadow: none; }
+.sound-mark { position: absolute; top: -1px; left: calc((var(--sidebar) - var(--icon)) / 2 - 4px); font-size: max(9px, calc(var(--icon) * .25)); line-height: 1; pointer-events: none; }
+.acct.ringing .icon { animation: ring .9s ease-in-out infinite; box-shadow: 0 0 0 2px #22c55e; }
+.acct.ringing .sound-mark { animation: pulse .9s ease-in-out infinite; }
+@keyframes ring { 0%, 50%, 100% { transform: rotate(0); } 5%, 15%, 25%, 35% { transform: rotate(-14deg); } 10%, 20%, 30%, 40% { transform: rotate(14deg); } }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.35); } }
+@media (prefers-reduced-motion: reduce) { .acct.ringing .icon, .acct.ringing .sound-mark { animation: none; } }
 .mute-mark { position: absolute; bottom: -1px; right: calc((var(--sidebar) - var(--icon)) / 2 - 4px); font-size: max(9px, calc(var(--icon) * .25)); line-height: 1; }
 
 .tool { width: max(28px, var(--icon)); height: max(28px, var(--icon)); border-radius: calc(var(--icon) * .27); border: 1px solid var(--line); background: var(--panel);

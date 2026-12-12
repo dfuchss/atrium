@@ -232,6 +232,12 @@ pub enum Input {
         window: Option<String>,
         active: bool,
     },
+    /// The account's view started (`playing`) or stopped playing sound (media elements or Web
+    /// Audio), e.g. a call ringing.
+    PlayingAudioChanged {
+        account: Uuid,
+        playing: bool,
+    },
     /// Callback of [`Effect::FindIcon`]: JSON encoding of the icon URL (or null), and the
     /// page shown when it was found (read by the adapter, not reported by the page).
     IconFound {
@@ -315,6 +321,13 @@ pub enum Effect {
     SetAudioMuted {
         account: Uuid,
         muted: bool,
+    },
+    /// Ask for the user's attention while an account rings (`active`): the dock icon bounces
+    /// (the taskbar button flashes), and with `shake` the window shakes while it is not focused.
+    /// `active: false` stops both.
+    SetAttention {
+        active: bool,
+        shake: bool,
     },
     /// Evaluate `script` and feed the result back as [`Input::PollResult`].
     Poll {

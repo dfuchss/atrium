@@ -85,6 +85,9 @@ pub fn apply(effect: Effect, ports: &Ports<'_>) {
         Effect::SetAudioMuted { account, muted } => {
             ("SetAudioMuted", ports.host.set_audio_muted(account, muted))
         }
+        Effect::SetAttention { active, shake } => {
+            ("SetAttention", ports.platform.set_attention(active, shake))
+        }
         Effect::FindIcon { account, script } => {
             ("FindIcon", ports.host.find_icon(account, &script))
         }
@@ -248,6 +251,9 @@ mod tests {
             Ok(())
         }
         fn focus_window(&self) -> PortResult {
+            Ok(())
+        }
+        fn set_attention(&self, _: bool, _: bool) -> PortResult {
             Ok(())
         }
         fn restart(&self) -> PortResult {

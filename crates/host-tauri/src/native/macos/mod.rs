@@ -178,6 +178,26 @@ pub(crate) fn observe_capture<R: Runtime>(
     });
 }
 
+/// Calls `on_change` each time `webview`'s page starts or stops playing sound (see
+/// `platform_ffi::observe_playing_audio`).
+pub(crate) fn observe_playing_audio<R: Runtime>(
+    webview: &Webview<R>,
+    on_change: super::OnPlayingAudio,
+    logger: &Logger,
+) {
+    with_platform_webview(webview, logger, "cannot observe sound", move |platform| {
+        platform_ffi::observe_playing_audio(&platform, on_change)
+    });
+}
+
+/// Bounces the dock icon until the app is activated (`active`), or stops it (see
+/// `platform_ffi::set_attention`; tao cannot stop it on macOS).
+pub(crate) fn set_attention<R: Runtime>(window: &Window<R>, active: bool) -> tauri::Result<()> {
+    window.run_on_main_thread(move || {
+        let _ = platform_ffi::set_attention(active);
+    })
+}
+
 /// Like the account's view: `window.open` only from a click (see `platform_ffi`).
 pub(crate) fn prepare_popup<'a, R: Runtime, M: Manager<R>>(
     builder: WebviewWindowBuilder<'a, R, M>,

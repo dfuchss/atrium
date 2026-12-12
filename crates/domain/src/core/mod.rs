@@ -71,6 +71,12 @@ pub struct Core {
     /// What captures the microphone or camera, per loaded account: the view (None) and in-app
     /// windows (see [`Input::CaptureChanged`]). No entry while nothing does.
     capturing: HashMap<Uuid, HashSet<Option<String>>>,
+    /// Loaded accounts whose view plays sound (see [`Input::PlayingAudioChanged`]).
+    playing_audio: HashSet<Uuid>,
+    /// The last [`Effect::SetAttention`]: (active, shake).
+    last_attention: (bool, bool),
+    /// Ringing accounts: since when (tick clock) until their notification went out, then None.
+    ringing_since: HashMap<Uuid, Option<u64>>,
     /// Last time (tick clock) each account was active (shown) or left.
     last_activity_ms: HashMap<Uuid, u64>,
     /// Latest wall clock reading (ticks and resumes).
@@ -132,6 +138,9 @@ impl Core {
             unread: UnreadTracker::default(),
             last_badge: None,
             last_menus: None,
+            playing_audio: HashSet::new(),
+            last_attention: (false, false),
+            ringing_since: HashMap::new(),
             app_info: AppInfo::default(),
             loaded_views: HashSet::new(),
             capturing: HashMap::new(),
@@ -178,6 +187,8 @@ impl Core {
     pub fn handle(&mut self, input: Input) -> Vec<Effect> {
         let mut effects = self.dispatch(input);
         effects.extend(self.menus_if_changed());
+        effects.extend(self.ringing_notifications());
+        effects.extend(self.attention_if_changed());
         effects
     }
 
@@ -209,6 +220,9 @@ impl Core {
             Input::Tick { now_ms } => self.tick(now_ms),
             Input::Resumed { now_ms } => self.resumed(now_ms),
             Input::WebProcessTerminated { account } => self.web_process_terminated(account),
+            Input::PlayingAudioChanged { account, playing } => {
+                self.playing_audio_changed(account, playing)
+            }
             Input::CaptureChanged {
                 account,
                 window,

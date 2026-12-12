@@ -39,7 +39,8 @@ use webview2_com::Microsoft::Web::WebView2::Win32::{
     ICoreWebView2ScriptDialogOpeningEventArgs,
 };
 use webview2_com::{
-    CallDevToolsProtocolMethodCompletedHandler, ScriptDialogOpeningEventHandler, take_pwstr,
+    CallDevToolsProtocolMethodCompletedHandler, IsDocumentPlayingAudioChangedEventHandler,
+    ScriptDialogOpeningEventHandler, take_pwstr,
 };
 use windows::Win32::Foundation::HWND;
 use windows::Win32::UI::WindowsAndMessaging::{
@@ -288,6 +289,39 @@ pub fn set_audio_muted(
             .CoreWebView2()?
             .cast::<ICoreWebView2_8>()?
             .SetIsMuted(muted)
+    }
+}
+
+/// Calls `on_change` on the main thread with whether the page of `controller`'s webview plays
+/// sound (`IsDocumentPlayingAudio`) on each change, for as long as the webview lives. An error
+/// (a `WebView2` runtime too old for it) and nothing observed otherwise.
+pub fn observe_playing_audio(
+    controller: &ICoreWebView2Controller,
+    on_change: impl Fn(bool) + 'static,
+) -> windows::core::Result<()> {
+    let handler = IsDocumentPlayingAudioChangedEventHandler::create(Box::new(move |sender, _| {
+        if let Some(sender) = sender {
+            let mut playing = BOOL::default();
+            // SAFETY: plain COM calls on the main thread, where WebView2 raises the event: the
+            // query for the newer interface of the sending webview, and a getter writing a BOOL
+            // into a valid out pointer.
+            unsafe {
+                sender
+                    .cast::<ICoreWebView2_8>()?
+                    .IsDocumentPlayingAudio(&raw mut playing)?;
+            }
+            on_change(playing.as_bool());
+        }
+        Ok(())
+    }));
+    let mut token = 0;
+    // SAFETY: plain COM calls on the main thread, which owns the controller; the handler is a
+    // valid COM object and the token a valid out pointer for the duration of the call.
+    unsafe {
+        controller
+            .CoreWebView2()?
+            .cast::<ICoreWebView2_8>()?
+            .add_IsDocumentPlayingAudioChanged(&handler, &raw mut token)
     }
 }
 

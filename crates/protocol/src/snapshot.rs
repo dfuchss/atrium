@@ -76,6 +76,13 @@ pub struct AccountView {
     pub icon_glyph: bool,
     /// The view is currently unloaded (hibernated or disabled).
     pub hibernated: bool,
+    /// The account's page plays sound right now.
+    #[serde(default)]
+    pub playing_audio: bool,
+    /// The account rings: it plays sound and has `AccountSettings::sound_alert` on (and is not
+    /// in a call, and Do Not Disturb is off).
+    #[serde(default)]
+    pub ringing: bool,
     pub settings: AccountSettings,
 }
 

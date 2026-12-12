@@ -41,6 +41,7 @@ fn snapshot_carries_settings_app_info_and_account_settings() {
         custom_css: None,
         allow_media: None,
         app_hosts: vec![],
+        sound_alert: false,
     };
     assert_eq!(snapshot.accounts[0].settings, expected);
 }

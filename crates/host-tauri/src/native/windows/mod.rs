@@ -155,6 +155,23 @@ pub(crate) fn observe_capture<R: Runtime>(
 ) {
 }
 
+/// Calls `on_change` each time `webview`'s page starts or stops playing sound (see
+/// `platform_ffi::observe_playing_audio`).
+pub(crate) fn observe_playing_audio<R: Runtime>(
+    webview: &Webview<R>,
+    on_change: super::OnPlayingAudio,
+    logger: &Logger,
+) {
+    with_platform_webview(webview, logger, "cannot observe sound", move |platform| {
+        platform_ffi::observe_playing_audio(&platform.controller(), on_change)
+    });
+}
+
+/// Flashes the taskbar button until the window is focused (`active`), or stops.
+pub(crate) fn set_attention<R: Runtime>(window: &Window<R>, active: bool) -> tauri::Result<()> {
+    window.request_user_attention(active.then_some(tauri::UserAttentionType::Critical))
+}
+
 /// `WebView2` has no popup blocker: whether a `window.open` came from a click is not checked
 /// yet, only the window quota applies.
 pub(crate) fn prepare_popup<'a, R: Runtime, M: Manager<R>>(

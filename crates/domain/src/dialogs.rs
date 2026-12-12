@@ -172,6 +172,8 @@ mod tests {
                 icon: None,
                 icon_glyph: false,
                 hibernated: false,
+                playing_audio: false,
+                ringing: false,
                 settings: Account::new(id, "service", label, None).settings,
             }],
             ..Snapshot::default()

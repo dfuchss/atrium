@@ -284,6 +284,25 @@ pub(crate) fn observe_capture<R: Runtime>(
     });
 }
 
+/// Calls `on_change` each time `webview`'s page starts or stops playing sound (see
+/// `platform_ffi::observe_playing_audio`).
+pub(crate) fn observe_playing_audio<R: Runtime>(
+    webview: &Webview<R>,
+    on_change: super::OnPlayingAudio,
+    logger: &Logger,
+) {
+    with_platform_webview(webview, logger, "cannot observe sound", move |platform| {
+        platform_ffi::observe_playing_audio(&platform.inner(), on_change);
+        Ok::<(), Infallible>(())
+    });
+}
+
+/// Sets the window's urgency hint (`active`), which most desktops show on its taskbar or dock
+/// entry, or clears it.
+pub(crate) fn set_attention<R: Runtime>(window: &Window<R>, active: bool) -> tauri::Result<()> {
+    window.request_user_attention(active.then_some(tauri::UserAttentionType::Critical))
+}
+
 /// Calls `decide` once with the size the page asked for `window` (`window.open` features), or
 /// `None` if it asked for none, as soon as `WebKitGTK` tells it: when the window is ready to
 /// show, before its page loads. wry's new-window request carries no size on Linux. On the main

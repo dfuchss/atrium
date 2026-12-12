@@ -69,6 +69,7 @@ fn AccountButton(snapshot: ReadSignal<Snapshot>, drag: DragState, id: Uuid) -> i
             class:muted=move || account.get().is_some_and(|account| account.settings.muted)
             class:disabled=move || account.get().is_some_and(|account| !account.settings.enabled)
             class:hibernated=move || account.get().is_some_and(|account| account.settings.enabled && account.hibernated)
+            class:ringing=move || account.get().is_some_and(|account| account.ringing)
             title=move || account.get().map_or_default(|account| format!("{} \u{2013} {}", account.service_name, account.settings.label))
             data-id=id.to_string()
             draggable="false"
@@ -101,6 +102,7 @@ fn AccountButton(snapshot: ReadSignal<Snapshot>, drag: DragState, id: Uuid) -> i
                         Badge::NormalDot => view! { <span class="dot"></span> }.into_any(),
                         Badge::None => ().into_any(),
                     })}
+                    {(account.playing_audio && !muted).then(|| view! { <span class="sound-mark" title="Playing sound">"\u{1F50A}"</span> })}
                     {muted.then(|| view! { <span class="mute-mark">"\u{1F507}"</span> })}
                     {hibernated.then(|| view! { <span class="moon-mark" title="Sleeping">"\u{1F319}"</span> })}
                 }

@@ -15,7 +15,8 @@ pub(crate) fn identity() -> AppIdentity {
 
 /// Registers the updater (state in `data_dir`) and starts it. `dev_release_dir` replaces
 /// GitHub with a local release folder and lets the debug build update itself, so the whole
-/// update can be tried by hand.
+/// update can be tried by hand. The library ignores it in release builds unless its feature
+/// `dev-release-dir` is on.
 pub(crate) fn register(
     app: &App,
     data_dir: &Path,

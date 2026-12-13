@@ -23,7 +23,8 @@ pub(crate) struct DevHooks {
     /// `ATRIUM_LOG_TITLES=1`: log page titles (diagnosing unread title patterns).
     pub(crate) log_titles: bool,
     /// `ATRIUM_DEV_RELEASE_DIR`: folder with `release.json`, `SHA256SUMS` and the asset that
-    /// stands in for the latest GitHub release; the debug build then updates itself.
+    /// stands in for the latest GitHub release; the debug build then updates itself. The updater
+    /// library also ignores it in release builds unless its feature `dev-release-dir` is on.
     pub(crate) release_dir: Option<PathBuf>,
 }
 

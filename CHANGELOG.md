@@ -9,6 +9,16 @@ platform (see [Releasing](https://github.com/dfuchss/atrium/wiki/Releasing#chang
 
 ## [Unreleased]
 
+### Changed
+
+#### Linux
+
+- Desktop integration now comes from a shared library; installed launcher entries keep working. It is no longer offered for a program below `/usr`
+
+#### Windows
+
+- Desktop integration now comes from a shared library; installed Start menu shortcuts keep working. Debug builds and builds in Cargo's target folder no longer offer it, and a build with another identifier gets a shortcut of its own
+
 ## 0.8.1
 
 A maintenance release with updated libraries. It closes a vulnerability on Linux that let another program stop Atrium's notifications; there are no new features.

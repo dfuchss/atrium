@@ -7,7 +7,6 @@
 mod commands;
 mod demo;
 mod demo_files;
-mod desktop;
 mod glyphs;
 mod platform_texts;
 mod query;
@@ -22,6 +21,7 @@ use leptos::prelude::*;
 use protocol::{
     CMD_UI_COMMAND, EVENT_SNAPSHOT, OperatingSystem, SCRIPT_DIALOG_QUERY, Snapshot, UiCommand,
 };
+use tauri_self_install_leptos::{InstallState, provide_offline_self_install};
 use tauri_self_update_leptos::{provide_offline_update_status, provide_update_status};
 
 use crate::commands::{Dispatch, send_command};
@@ -99,6 +99,7 @@ fn App() -> impl IntoView {
     // `?demo` wins over a present `window.__TAURI__`, as everywhere else.
     if query::is_demo() {
         provide_offline_update_status();
+        provide_offline_self_install(InstallState::default());
     } else {
         provide_update_status();
     }

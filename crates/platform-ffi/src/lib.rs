@@ -5,7 +5,7 @@
 //! (`windows`). On macOS also the other `WebKit` calls: the service view configuration, reloads
 //! from origin, display wakes, the audio mute and the capture state; on Linux too the audio mute
 //! and the capture state; on Windows the other `WebView2` and Win32 calls (the audio mute
-//! among them), and the shell shortcuts of the Start menu (`shortcut`).
+//! among them).
 //!
 //! The macOS and Windows glue holds the `unsafe` code of this crate; every block says why it is
 //! sound. Besides it, only the Linux theme of `host-tauri` has `unsafe` code.
@@ -27,12 +27,6 @@ mod windows;
 
 #[cfg(windows)]
 pub use windows::*;
-
-#[cfg(windows)]
-mod shortcut;
-
-#[cfg(windows)]
-pub use shortcut::{Shortcut, read_shortcut, write_shortcut};
 
 /// Why the dialogs could not be installed or attached. Nothing changes on an error: the pages
 /// keep getting the default answers.

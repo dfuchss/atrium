@@ -137,12 +137,10 @@ fn _platform_interface<R: Runtime, M: Manager<R>>() {
     let _: Option<&str> = NEW_ACCOUNT_USER_AGENT;
     let _: bool = PAGE_CAPTURE_DETECTION;
     // OS integration.
-    let _: fn(&str) = set_app_id;
     let _: fn(&Window<R>, DockBadge) -> tauri::Result<()> = set_badge;
     let _: fn(&AppHandle<R>, &str, &str) -> tauri::Result<()> = show_warning;
     let _: fn(&Logger, fn()) = observe_resume;
     let _: fn(Builder<R>, &'static str) -> Builder<R> = guard_single_instance;
-    let _: fn() -> std::io::Result<()> = announce_new_icons;
     let _: &str = NOTIFICATION_SOUND;
     let _: (&[u8], bool, bool) = (TRAY_ICON, TRAY_ICON_IS_TEMPLATE, TRAY_MENU_REPLACEABLE);
     // The keyboard shortcuts: carried by the app menu if there is one, else mapped to keys.

@@ -5,12 +5,12 @@ use protocol::{
     AfterWake, BadgeStyle, DockBadgeMode, IconSize, LinkTarget, Snapshot, Theme, UiCommand,
 };
 
+use tauri_self_install_leptos::{Labels as InstallLabels, SelfInstallSection};
 use tauri_self_update_leptos::{Labels, UpdatesSection};
 
 use super::browser_row::BrowserRow;
 use super::{Setting, app_toggle, setting_radio, setting_segment};
 use crate::commands::{send_command, update_settings};
-use crate::desktop::DesktopIntegration;
 use crate::platform_texts;
 use crate::widgets::{
     HIBERNATE_MINUTES, Row, after_wake_options, badge_style_label, dock_badge_label, minutes_label,
@@ -37,6 +37,17 @@ const LINK_TARGET: Setting<LinkTarget> = (
     |settings| settings.link_target,
     |settings, value| settings.link_target = value,
 );
+
+/// The texts of the desktop integration.
+fn install_labels() -> InstallLabels {
+    InstallLabels {
+        menu_entry: platform_texts::texts().app_menu_label.into(),
+        app_menu: "application menu".into(),
+        other_program: "The entry in your {menu} starts {program}, not this file.".into(),
+        unknown_program: "The entry in your {menu} does not start this file.".into(),
+        ..InstallLabels::english("Atrium")
+    }
+}
 
 #[component]
 pub(super) fn GeneralTab(snapshot: ReadSignal<Snapshot>) -> impl IntoView {
@@ -84,7 +95,7 @@ pub(super) fn GeneralTab(snapshot: ReadSignal<Snapshot>) -> impl IntoView {
                 </select>
             </Row>
         </div>
-        <DesktopIntegration />
+        <SelfInstallSection labels=install_labels() />
     }
 }
 

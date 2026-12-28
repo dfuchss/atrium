@@ -51,7 +51,7 @@ An Atrium started as an AppImage or as the release binary updates itself (see [U
 
 The window icon and launcher entry come from a desktop entry that matches the window's app id `org.fuchss.atrium`: by its name, `org.fuchss.atrium.desktop`, or by `StartupWMClass=org.fuchss.atrium`. The AppImage contains one (`atrium.desktop`, matched by its `StartupWMClass`), which an AppImage manager such as Gear Lever installs.
 
-Without one, and for the binary, open Settings → General → Desktop integration in the running AppImage or binary and press **Install**: it writes `~/.local/share/applications/org.fuchss.atrium.desktop` and the icons `org.fuchss.atrium.png` below `~/.local/share/icons/hicolor/`. **Update** points the entry at the AppImage or binary again after you moved it, and **Uninstall** removes the entry and these icons.
+Without one, and for the binary, open Settings → General → Desktop integration in the running AppImage or binary and press **Install**: it writes `~/.local/share/applications/org.fuchss.atrium.desktop` and the icons `org.fuchss.atrium.png` below `~/.local/share/icons/hicolor/`. **Update** points the entry at the AppImage or binary again after you moved it, and **Uninstall** removes the entry and these icons. Builds from source (debug builds and programs in a `target/` folder) and programs below `/usr` do not offer this.
 
 Starting Atrium again brings the running Atrium to the front instead of opening a second one. The keyboard shortcuts work with <kbd>Ctrl</kbd> (see [Usage](Usage#keyboard-shortcuts)). The settings say tray icon, launcher badge and desktop light or dark setting where macOS has menu bar, Dock badge and macOS. *After waking from sleep* checks or reloads the services once the system resumes from suspend.
 

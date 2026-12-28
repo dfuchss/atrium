@@ -18,7 +18,7 @@ A release build updates itself (see [Updates](Usage#updates)) when the executabl
 
 ## Desktop integration
 
-Atrium adds nothing to the Start menu by itself. To get a Start menu entry, open Settings → General → Desktop integration and press **Install**: it writes the shortcut `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Atrium.lnk` to the running program, with Atrium's identifier `org.fuchss.atrium` as app id, so Windows shows Atrium's name on its notifications. **Update** points the shortcut at the program again after you moved it, and **Uninstall** removes the shortcut (and nothing else).
+Atrium adds nothing to the Start menu by itself. To get a Start menu entry, open Settings → General → Desktop integration and press **Install**: it writes the shortcut `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Atrium.lnk` to the running program, with Atrium's identifier `org.fuchss.atrium` as app id, so Windows shows Atrium's name on its notifications. **Update** points the shortcut at the program again after you moved it, and **Uninstall** removes the shortcut (and nothing else). Debug builds and builds in Cargo's `target` folder do not offer this. A build with another identifier names its shortcut after it (`Atrium (<identifier>).lnk`), so it leaves the one of the regular Atrium alone.
 
 Atrium's windows carry the same app id, so the taskbar groups them under that shortcut, with its name and icon. The keyboard shortcuts work with <kbd>Ctrl</kbd> (see [Usage](Usage#keyboard-shortcuts)); Settings and Quit are also in the tray menu. *Auto* appearance follows the light or dark app mode of Windows, also when it changes while Atrium runs. *After waking from sleep* checks or reloads the services once the system resumes from sleep or hibernation.
 
@@ -42,7 +42,7 @@ Atrium finds these folders through Windows (`SHGetKnownFolderPath`), so changing
 - Pages may open windows without a click (the window quota still applies); WebView2 has no popup blocker.
 - A service whose page stopped responding is not reloaded, only logged; a service whose WebView2 browser process ended (all processes of its account) stays blank until Atrium starts again. A crashed or ended page process is reloaded, at most three times a minute.
 - Hidden services keep running, but Chromium throttles their timers like those of a background tab (Tauri's background throttling setting does not apply to WebView2).
-- Notifications of a build in `target\debug` or `target\release` are shown under the name of PowerShell. Elsewhere, Windows shows Atrium's name once the Start menu shortcut is installed (see [Desktop integration](#desktop-integration)), which carries the identifier as app id (a development identifier for a development instance).
+- Notifications of a build in `target\debug` or `target\release` are shown under the name of PowerShell. Elsewhere, Windows shows Atrium's name once the Start menu shortcut is installed (see [Desktop integration](#desktop-integration)), which carries the identifier as app id.
 - A click on a notification of a development instance with its own config folder (`ATRIUM_CONFIG_DIR`) shows its account only while the notification is on screen, not once it moved to the notification centre: such an instance registers no link scheme, as Windows would start the program without its config folder.
 - *Do not disturb* also mutes a call held in an in-app window: WebView2 does not tell when a page uses the microphone or camera, and only the service itself reports it. A call in the service keeps its sound.
 

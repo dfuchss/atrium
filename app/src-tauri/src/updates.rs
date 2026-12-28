@@ -7,10 +7,14 @@ use protocol::UI_WEBVIEW;
 use tauri::App;
 use tauri_plugin_self_update::{AppIdentity, Builder, GitHubRepo, LogSink};
 
+/// The identifier of the regular Atrium, as in `tauri.conf.json`; development builds may have
+/// another one.
+pub(crate) const BUNDLE_IDENTIFIER: &str = "org.fuchss.atrium";
+
 /// How the app is told apart by the updater: also needed before the app starts, by the swap
 /// helper (see `main`).
 pub(crate) fn identity() -> AppIdentity {
-    AppIdentity::new("Atrium", "atrium").bundle_identifier("org.fuchss.atrium")
+    AppIdentity::new("Atrium", "atrium").bundle_identifier(BUNDLE_IDENTIFIER)
 }
 
 /// Registers the updater (state in `data_dir`) and starts it. `dev_release_dir` replaces

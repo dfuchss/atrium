@@ -28,7 +28,7 @@ use crate::{Logger, port_err};
 
 const HTTPS_HANDLER: &str = "x-scheme-handler/https";
 
-/// Atrium's own desktop entry, named after its app id (see `set_app_id`), never offered.
+/// Atrium's own desktop entry, named after its identifier, never offered.
 const ATRIUM_ENTRY: &str = "org.fuchss.atrium.desktop";
 
 const DESKTOP_ENTRY_GROUP: &str = "Desktop Entry";

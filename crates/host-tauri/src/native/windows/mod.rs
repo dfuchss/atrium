@@ -50,21 +50,6 @@ pub(crate) use shortcuts::install_shortcuts;
 /// `tauri-winrt-notification` and the toasts of `notification_links` name it.
 pub(crate) const NOTIFICATION_SOUND: &str = "IM";
 
-/// Gives the process the `AppUserModelID` `identifier`, before any window exists: the taskbar
-/// groups Atrium's windows by it, and a Start menu shortcut with the same id gives them its
-/// name and icon. The notification plugin shows notifications under the same id, except for a
-/// build in `target\debug` or `target\release`, whose notifications it shows as `PowerShell`'s.
-pub(crate) fn set_app_id(identifier: &str) {
-    // Fails only for an id longer than 128 characters, which a bundle identifier is not.
-    let _ = platform_ffi::set_app_user_model_id(identifier);
-}
-
-/// Nothing to announce: Atrium installs no icons on Windows.
-#[expect(clippy::unnecessary_wraps, reason = "same signature as on Linux")]
-pub(crate) fn announce_new_icons() -> std::io::Result<()> {
-    Ok(())
-}
-
 /// The platform part of the user agent presets, as the browsers report it on 64-bit Windows
 /// (Windows 11 included).
 pub(crate) fn user_agent_platform() -> String {

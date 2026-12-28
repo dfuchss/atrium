@@ -76,12 +76,6 @@ pub fn clean_launch_environment() {
     native::clean_launch_environment();
 }
 
-/// Names the app `identifier` for the desktop, so it matches the windows to Atrium's desktop
-/// entry (Linux) or Start menu shortcut (Windows). Call it before the app is built.
-pub fn set_app_id(identifier: &str) {
-    native::set_app_id(identifier);
-}
-
 /// The host's part of the user agent presets (see `domain::webkit_user_agent`).
 pub fn user_agent_platform() -> String {
     native::user_agent_platform()
@@ -169,12 +163,6 @@ pub fn guard_single_instance<R: Runtime>(
     window_label: &'static str,
 ) -> tauri::Builder<R> {
     native::guard_single_instance(builder, window_label)
-}
-
-/// Tells the desktop that Atrium added or removed icons of its desktop entry (Linux: KDE does
-/// not notice new icon size folders by itself); a failure is only worth logging.
-pub fn announce_new_icons() -> std::io::Result<()> {
-    native::announce_new_icons()
 }
 
 /// The installed browsers to choose from for links, or `None` where the platform offers no list

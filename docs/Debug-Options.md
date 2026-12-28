@@ -24,7 +24,7 @@ cargo tauri build --debug --no-bundle --config '{"identifier":"org.fuchss.atrium
 ATRIUM_CONFIG_DIR="$TEMP/atrium-dev" ../../target/debug/atrium.exe
 ```
 
-Its notifications show Atrium's name only once its Start menu shortcut, with the development identifier, is installed (see [Windows](Windows#known-limitations)).
+Its notifications show PowerShell's name (see [Windows](Windows#known-limitations)), and it offers no Start menu shortcut, as every debug build.
 
 ## Browser demo
 

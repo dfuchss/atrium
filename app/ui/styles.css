@@ -183,9 +183,9 @@ h3.spaced { margin-top: 22px; }
 .problems .problem { margin-bottom: 6px; }
 .problems .source { display: block; white-space: pre; opacity: .8; }
 .note.ok { color: var(--ok); }
-.updates-title { margin-top: 28px; }
-.update-state.ready { color: var(--accent); font-weight: 600; }
-.update-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.updates-title, .install-title { margin-top: 28px; }
+.update-state.ready, .install-state.ready { color: var(--accent); font-weight: 600; }
+.update-actions, .install-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
 /* The window of a JavaScript dialog of a service page (Windows); sized to the panel. */
 body:has(.script-dialog) { background: var(--panel); }

@@ -4,15 +4,12 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-mod desktop;
-#[cfg(not(windows))]
-mod desktop_entry;
+mod browsers;
 mod dev_hooks;
 mod main_window;
+mod self_install;
 mod service_files;
 mod snapshot_cache;
-#[cfg(windows)]
-mod start_menu;
 mod transfer;
 mod updates;
 
@@ -30,6 +27,7 @@ use protocol::{AppInfo, OperatingSystem, Snapshot, UiCommand};
 use store_fs::FsStore;
 use tauri::{App, AppHandle, Manager, RunEvent, State, Wry};
 use tauri_plugin_autostart::MacosLauncher;
+use tauri_plugin_self_install::set_app_id;
 use tauri_plugin_self_update::helper;
 
 use crate::dev_hooks::DevHooks;
@@ -58,10 +56,7 @@ macro_rules! with_commands {
             service_files::delete_service_file => CMD_DELETE_SERVICE_FILE,
             service_files::set_service_file_enabled => CMD_SET_SERVICE_FILE_ENABLED,
             transfer::transfer_command => CMD_TRANSFER_COMMAND,
-            desktop::get_desktop_entry => CMD_GET_DESKTOP_ENTRY,
-            desktop::install_desktop_entry => CMD_INSTALL_DESKTOP_ENTRY,
-            desktop::uninstall_desktop_entry => CMD_UNINSTALL_DESKTOP_ENTRY,
-            desktop::list_browsers => CMD_LIST_BROWSERS,
+            browsers::list_browsers => CMD_LIST_BROWSERS,
         }
     };
 }
@@ -274,7 +269,7 @@ fn setup(
     let store = FsStore::new(config_dir.clone());
     app.manage(FsStore::new(config_dir.clone()));
     updates::register(app, &config_dir, host.log_sink(), dev.release_dir.clone())?;
-    app.manage(desktop::DesktopLog(host.log_sink()));
+    self_install::register(app, host.log_sink())?;
     let load = load_persisted(&store, &host);
     let read_only = load.is_read_only();
     if read_only {
@@ -363,7 +358,8 @@ fn main() {
     }
     let dev = DevHooks::from_env();
     let context = tauri::generate_context!();
-    host_tauri::set_app_id(&context.config().identifier);
+    // Before the first window exists.
+    set_app_id(&context.config().identifier);
     let (sender, inputs) = mpsc::channel::<Input>();
     let feed: Feed = Arc::new(move |input| {
         // Fails only after the actor is gone (app shutting down).

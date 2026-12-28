@@ -15,7 +15,6 @@
 
 use std::convert::Infallible;
 use std::sync::Once;
-use std::time::Duration;
 
 use domain::ports::PortResult;
 use domain::{Bounds, DockBadge};
@@ -44,45 +43,8 @@ pub(crate) use resume::observe_resume;
 pub(crate) use shortcuts::install_shortcuts;
 pub(crate) use theme::clean_launch_environment;
 
-/// How long a D-Bus method call may take; a desktop without the service answers at once, a
-/// hanging one must not keep the caller waiting.
-const BUS_TIMEOUT: Duration = Duration::from_secs(1);
-
-/// A session bus connection whose method calls time out: a stuck bus must not freeze the caller.
-fn session_connection() -> zbus::Result<zbus::blocking::Connection> {
-    zbus::blocking::connection::Builder::session()?
-        .method_timeout(BUS_TIMEOUT)
-        .build()
-}
-
 /// Freedesktop sound theme name of an instant message.
 pub(crate) const NOTIFICATION_SOUND: &str = "message-new-instant";
-
-/// Sets the program name of `GLib` to `identifier` before GTK starts. GTK takes the window's
-/// Wayland app id and the instance of its X11 `WM_CLASS` from it, which the desktop matches to
-/// the entry `<identifier>.desktop` or to an entry with `StartupWMClass=<identifier>`.
-pub(crate) fn set_app_id(identifier: &str) {
-    gtk::glib::set_prgname(Some(identifier));
-}
-
-/// Tells the running KDE programs (Plasma's app menu, `KWin`) that icons were added or removed:
-/// they read the icon folders once and do not see a size folder created later. Elsewhere nobody
-/// listens; GTK notices new icons by itself.
-pub(crate) fn announce_new_icons() -> std::io::Result<()> {
-    emit_icon_changed().map_err(std::io::Error::other)
-}
-
-fn emit_icon_changed() -> zbus::Result<()> {
-    let connection = session_connection()?;
-    connection.emit_signal(
-        None::<zbus::names::BusName<'_>>,
-        "/KIconLoader",
-        "org.kde.KIconLoader",
-        "iconChanged",
-        // The icon group; every group reloads.
-        &0_i32,
-    )
-}
 
 /// The platform part of the user agent presets, as `WebKitGTK` reports it: X11 and the
 /// processor architecture.

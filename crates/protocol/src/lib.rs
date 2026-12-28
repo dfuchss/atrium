@@ -6,15 +6,15 @@
 //!   after every state change. The UI renders the snapshot; it keeps no state of its own
 //!   besides form inputs.
 
+mod browsers;
 mod commands;
-mod desktop;
 mod script_dialog;
 mod services;
 mod settings;
 mod snapshot;
 
+pub use browsers::*;
 pub use commands::*;
-pub use desktop::*;
 pub use script_dialog::*;
 pub use services::*;
 pub use settings::*;

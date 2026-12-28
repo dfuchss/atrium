@@ -9,6 +9,26 @@ platform (see [Releasing](https://github.com/dfuchss/atrium/wiki/Releasing#chang
 
 ## [Unreleased]
 
+## 0.8.1
+
+A maintenance release with updated libraries. It closes a vulnerability on Linux that let another program stop Atrium's notifications; there are no new features.
+
+### Fixed
+
+#### macOS
+
+- The whole app is signed ad hoc, so macOS should no longer call the download damaged; the first start still needs a confirmation
+
+### Security
+
+#### All platforms
+
+- Updated the cookie library, which has a fix for its encrypted cookies ([GHSA-8wcq-xq25-7fhm](https://github.com/advisories/GHSA-8wcq-xq25-7fhm))
+
+#### Linux
+
+- Another program can no longer cut Atrium off from D-Bus, which stopped notifications for example, with a malformed message ([RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724.html))
+
 ## 0.8.0
 
 On Linux, the settings, the dialog to add a service and the services open again, and the sidebar and the shown service follow the window when it is resized. The in-app updater now comes from a shared library and updates Atrium as before.

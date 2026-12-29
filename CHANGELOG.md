@@ -9,6 +9,10 @@ platform (see [Releasing](https://github.com/dfuchss/atrium/wiki/Releasing#chang
 
 ## [Unreleased]
 
+## 0.9.0
+
+On macOS and Windows, a new settings tab shows how much memory and CPU each account uses, and Atrium warns when one uses more than 2 GB of memory and offers to reload it. On Linux and Windows, the desktop integration now comes from a shared library.
+
 ### Added
 
 #### macOS

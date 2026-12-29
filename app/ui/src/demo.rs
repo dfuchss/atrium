@@ -1,8 +1,8 @@
 //! Browser demo (`?demo`): sample data, and commands applied to it locally instead of in Rust.
 
 use protocol::{
-    AccountSettings, AccountView, AppInfo, AppSettings, CustomService, OperatingSystem,
-    ServiceInfo, Snapshot, UiCommand, custom_service_base_id,
+    AccountSettings, AccountUsage, AccountView, AppInfo, AppSettings, CustomService,
+    OperatingSystem, ServiceInfo, Snapshot, UiCommand, custom_service_base_id,
 };
 use uuid::Uuid;
 
@@ -152,6 +152,29 @@ fn demo_accounts(services: &[ServiceInfo]) -> Vec<AccountView> {
     wiki.settings.instance = None;
 
     vec![slack, element, discord, work, wiki]
+}
+
+/// Made-up values for the accounts that are loaded.
+pub(crate) fn demo_usage(snapshot: &Snapshot) -> Vec<AccountUsage> {
+    let usage = |id, megabytes: u64, cpu_percent, growth: Option<i64>, peak: u64| AccountUsage {
+        account: Uuid::from_u128(id),
+        memory: megabytes << 20,
+        cpu_percent,
+        growth: growth.map(|megabytes| megabytes << 20),
+        peak: peak << 20,
+    };
+    let mut usages = vec![
+        usage(1, 612, 1.4, Some(187), 655),
+        usage(3, 1290, 3.2, Some(-24), 1410),
+        usage(5, 96, 0.0, None, 118),
+    ];
+    usages.retain(|usage| {
+        snapshot
+            .accounts
+            .iter()
+            .any(|account| account.id == usage.account && !account.hibernated)
+    });
+    usages
 }
 
 /// Applies a command to the demo snapshot the way the core would, as far as the demo needs.

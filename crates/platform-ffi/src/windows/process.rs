@@ -1,6 +1,7 @@
-//! Failed processes of a webview: `WebView2` raises `ProcessFailed` when a process of the
-//! webview's browser ends or its page stops responding. A page whose render process ended
-//! shows `WebView2`'s error page until it is reloaded.
+//! The processes of a webview. Its browser process is the parent of all others. `WebView2`
+//! raises `ProcessFailed` when a process of the webview's browser ends or its page stops
+//! responding. A page whose render process ended shows `WebView2`'s error page until it is
+//! reloaded.
 
 use webview2_com::Microsoft::Web::WebView2::Win32::{
     COREWEBVIEW2_PROCESS_FAILED_KIND, COREWEBVIEW2_PROCESS_FAILED_KIND_BROWSER_PROCESS_EXITED,
@@ -8,6 +9,20 @@ use webview2_com::Microsoft::Web::WebView2::Win32::{
     COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_UNRESPONSIVE, ICoreWebView2Controller,
 };
 use webview2_com::ProcessFailedEventHandler;
+
+/// The id of the browser process of `controller`'s webview, which the webviews of one user data
+/// folder share. Call it on the main thread.
+pub fn browser_process_id(controller: &ICoreWebView2Controller) -> windows::core::Result<u32> {
+    let mut process = 0;
+    // SAFETY: plain COM getters on the main thread, which owns the controller, with a valid out
+    // pointer.
+    unsafe {
+        controller
+            .CoreWebView2()?
+            .BrowserProcessId(&raw mut process)
+    }?;
+    Ok(process)
+}
 
 /// Which process of a webview failed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

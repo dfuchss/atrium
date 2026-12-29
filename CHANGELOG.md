@@ -9,6 +9,18 @@ platform (see [Releasing](https://github.com/dfuchss/atrium/wiki/Releasing#chang
 
 ## [Unreleased]
 
+### Added
+
+#### macOS
+
+- Settings → *Resource usage* shows the memory and CPU of each loaded account, how much its memory grew since it was loaded and its peak, with buttons to reload the account or put it to sleep
+- A warning when an account uses more than 2 GB of memory, with a button to reload it. The limit is in Settings → *Resource usage* (off, 1 to 4 GB)
+
+#### Windows
+
+- Settings → *Resource usage* shows the memory and CPU of each loaded account, how much its memory grew since it was loaded and its peak, with buttons to reload the account or put it to sleep
+- A warning when an account uses more than 2 GB of memory, with a button to reload it. The limit is in Settings → *Resource usage* (off, 1 to 4 GB)
+
 ### Changed
 
 #### Linux

@@ -8,6 +8,7 @@ mod custom_services;
 mod service_editor;
 mod service_files;
 mod transfer;
+mod usage;
 mod user_agent;
 
 use leptos::prelude::*;
@@ -21,6 +22,7 @@ use accounts::AccountsTab;
 use app_tabs::{AboutTab, DockTab, GeneralTab, LinksTab, NotificationsTab};
 use custom_services::CustomServicesTab;
 use transfer::TransferSection;
+use usage::UsageTab;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Tab {
@@ -31,11 +33,12 @@ pub(crate) enum Tab {
     Dock,
     Links,
     Transfer,
+    Usage,
     About,
 }
 
 impl Tab {
-    const ALL: [Tab; 8] = [
+    const ALL: [Tab; 9] = [
         Tab::Accounts,
         Tab::Custom,
         Tab::General,
@@ -43,6 +46,7 @@ impl Tab {
         Tab::Dock,
         Tab::Links,
         Tab::Transfer,
+        Tab::Usage,
         Tab::About,
     ];
 
@@ -55,6 +59,7 @@ impl Tab {
             "links" => Tab::Links,
             "custom" => Tab::Custom,
             "transfer" => Tab::Transfer,
+            "usage" => Tab::Usage,
             "about" => Tab::About,
             _ => return None,
         })
@@ -69,8 +74,13 @@ impl Tab {
             Tab::Dock => texts.badge_tab,
             Tab::Links => "Links",
             Tab::Transfer => "Export and import",
+            Tab::Usage => "Resource usage",
             Tab::About => "About",
         }
+    }
+
+    fn is_offered(self, texts: &Texts) -> bool {
+        self != Tab::Usage || texts.resource_usage
     }
 }
 
@@ -107,9 +117,9 @@ pub(crate) fn SettingsDialog(snapshot: ReadSignal<Snapshot>) -> impl IntoView {
         <div class="dialog">
             <aside class="tabs">
                 <h1>"Settings"</h1>
-                {Tab::ALL.map(|tab| view! {
+                {Tab::ALL.into_iter().filter(|tab| tab.is_offered(texts)).map(|tab| view! {
                     <button class="tab" class:active=move || ui.tab.get() == tab on:click=move |_| ui.tab.set(tab)>{tab.title(texts)}</button>
-                }).into_iter().collect_view()}
+                }).collect_view()}
                 <span class="spacer"></span>
                 <button class="btn" on:click=move |_| send_command(UiCommand::SetDialog { open: false })>"Close"</button>
             </aside>
@@ -122,6 +132,7 @@ pub(crate) fn SettingsDialog(snapshot: ReadSignal<Snapshot>) -> impl IntoView {
                     Tab::Dock => view! { <DockTab snapshot=snapshot /> }.into_any(),
                     Tab::Links => view! { <LinksTab snapshot=snapshot /> }.into_any(),
                     Tab::Transfer => view! { <TransferSection snapshot=snapshot /> }.into_any(),
+                    Tab::Usage => view! { <UsageTab snapshot=snapshot /> }.into_any(),
                     Tab::About => view! { <AboutTab snapshot=snapshot /> }.into_any(),
                 }}
             </main>

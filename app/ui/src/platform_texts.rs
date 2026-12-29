@@ -14,6 +14,8 @@ pub(crate) struct Texts {
     pub(crate) web_process_sandbox: Option<&'static str>,
     /// The user agent option that leaves the system webview's own.
     pub(crate) system_user_agent: &'static str,
+    /// Whether the system webview tells what an account uses (the "Resource usage" tab).
+    pub(crate) resource_usage: bool,
     /// Desktop integration: the menu Atrium can install itself in.
     pub(crate) app_menu_label: &'static str,
 }
@@ -26,6 +28,7 @@ const MACOS: Texts = Texts {
     after_wake_hint: "Check: reload only services that stop responding after your Mac wakes. Reload: reload every service. Background wakes (Power Nap) change nothing.",
     web_process_sandbox: None,
     system_user_agent: "System WebKit",
+    resource_usage: true,
     app_menu_label: "Application menu",
 };
 
@@ -37,6 +40,7 @@ const LINUX: Texts = Texts {
     after_wake_hint: "Check: reload only services that stop responding after your computer wakes from sleep. Reload: reload every service.",
     web_process_sandbox: Some("not available on Linux builds"),
     system_user_agent: "System WebKit",
+    resource_usage: false,
     app_menu_label: "Application menu",
 };
 
@@ -48,6 +52,7 @@ const WINDOWS: Texts = Texts {
     after_wake_hint: "Check: reload only services that stop responding after your computer wakes from sleep. Reload: reload every service.",
     web_process_sandbox: None,
     system_user_agent: "System WebView2",
+    resource_usage: true,
     app_menu_label: "Start menu",
 };
 

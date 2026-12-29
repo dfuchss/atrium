@@ -8,7 +8,7 @@ use domain::ports::{PortError, PortResult};
 use domain::{Bounds, DockBadge, MenuModel};
 use platform_ffi::{DialogHandler, MainThreadMarker};
 use protocol::{BrowserChoice, UI_WEBVIEW};
-use tauri::webview::NewWindowFeatures;
+use tauri::webview::{NewWindowFeatures, PlatformWebview};
 use tauri::{
     AppHandle, Builder, Manager, Runtime, Webview, WebviewBuilder, WebviewWindowBuilder, Window,
 };
@@ -311,6 +311,16 @@ pub(crate) fn observe_web_process_termination<R: Runtime>(
     _feed: &Feed,
     _logger: &Logger,
 ) {
+}
+
+/// The view's web content process, which has no descendants.
+pub(crate) fn web_process_id(platform: &PlatformWebview) -> Option<u32> {
+    platform_ffi::web_process_id(platform)
+}
+
+/// The memory footprint of `process`; 0 for processes of other users.
+pub(crate) fn process_memory(process: &sysinfo::Process) -> u64 {
+    platform_ffi::memory_footprint(process.pid().as_u32()).unwrap_or(0)
 }
 
 /// Makes the dialogs of `webview` carry its label (see `labels::account_of_label`).

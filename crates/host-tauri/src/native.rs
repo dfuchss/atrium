@@ -132,6 +132,10 @@ fn _platform_interface<R: Runtime, M: Manager<R>>() {
     // (macOS) or per service view (Linux and Windows).
     let _: fn(Builder<R>, &Feed) -> Builder<R> = register_crash_hook;
     let _: fn(&Webview<R>, &Feed, &Logger) = observe_web_process_termination;
+    // Resource usage: the process that runs a view's page with its descendants, where the engine
+    // tells it, and the memory of a process as the system's task manager counts it.
+    let _: fn(&PlatformWebview) -> Option<u32> = web_process_id;
+    let _: fn(&sysinfo::Process) -> u64 = process_memory;
     // User agents: the platform part of the presets, the preset of new accounts.
     let _: fn() -> String = user_agent_platform;
     let _: Option<&str> = NEW_ACCOUNT_USER_AGENT;

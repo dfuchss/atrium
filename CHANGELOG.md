@@ -9,6 +9,16 @@ platform (see [Releasing](https://github.com/dfuchss/atrium/wiki/Releasing#chang
 
 ## [Unreleased]
 
+### Added
+
+#### macOS
+
+- Settings → *Resource usage* shows the memory and CPU of each loaded account, how much its memory grew since it was loaded and its peak, with buttons to reload the account or put it to sleep
+
+#### Windows
+
+- Settings → *Resource usage* shows the memory and CPU of each loaded account, how much its memory grew since it was loaded and its peak, with buttons to reload the account or put it to sleep
+
 ### Changed
 
 #### Linux

@@ -24,7 +24,7 @@ use domain::ports::PortResult;
 use domain::{Bounds, DockBadge};
 use platform_ffi::ProcessFailure;
 use tauri::image::Image;
-use tauri::webview::NewWindowFeatures;
+use tauri::webview::{NewWindowFeatures, PlatformWebview};
 use tauri::{AppHandle, Manager, Runtime, Webview, WebviewBuilder, WebviewWindowBuilder, Window};
 
 use super::child_views::add_child_at;
@@ -228,6 +228,16 @@ pub(crate) fn observe_web_process_termination<R: Runtime>(
 /// Whether a failed process is worth a reload: the page's render process ended.
 fn reload_after(failure: ProcessFailure) -> bool {
     failure == ProcessFailure::RenderProcessExited
+}
+
+/// The browser process of the view; the page's processes are its children.
+pub(crate) fn web_process_id(platform: &PlatformWebview) -> Option<u32> {
+    platform_ffi::browser_process_id(&platform.controller()).ok()
+}
+
+/// The private bytes of `process`: what it alone uses, without the shared libraries.
+pub(crate) fn process_memory(process: &sysinfo::Process) -> u64 {
+    process.virtual_memory()
 }
 
 #[cfg(test)]

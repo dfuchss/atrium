@@ -19,7 +19,7 @@ use std::sync::Once;
 use domain::ports::PortResult;
 use domain::{Bounds, DockBadge};
 use gtk::prelude::*;
-use tauri::webview::NewWindowFeatures;
+use tauri::webview::{NewWindowFeatures, PlatformWebview};
 use tauri::{
     AppHandle, LogicalSize, Manager, Runtime, Webview, WebviewBuilder, WebviewWindowBuilder, Window,
 };
@@ -262,6 +262,16 @@ pub(crate) fn prepare_popup<'a, R: Runtime, M: Manager<R>>(
     _features: &NewWindowFeatures,
 ) -> WebviewWindowBuilder<'a, R, M> {
     builder
+}
+
+/// `WebKitGTK` does not tell the process of a view.
+pub(crate) fn web_process_id(_platform: &PlatformWebview) -> Option<u32> {
+    None
+}
+
+/// The resident memory of `process`.
+pub(crate) fn process_memory(process: &sysinfo::Process) -> u64 {
+    process.memory()
 }
 
 /// Shows the unread count on the launcher icon (Unity launcher API), or clears it; a dot

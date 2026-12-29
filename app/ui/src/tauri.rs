@@ -1,7 +1,7 @@
 //! Minimal bridge to `window.__TAURI__` (withGlobalTauri).
 
 use js_sys::{Function, Promise, Reflect};
-use protocol::{CMD_GET_SNAPSHOT, Snapshot};
+use protocol::{AccountUsage, CMD_GET_RESOURCE_USAGE, CMD_GET_SNAPSHOT, Snapshot};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use wasm_bindgen::prelude::*;
@@ -70,6 +70,10 @@ async fn fetch<R: DeserializeOwned>(command: &str) -> Option<R> {
 
 pub(crate) async fn get_snapshot() -> Option<Snapshot> {
     fetch(CMD_GET_SNAPSHOT).await
+}
+
+pub(crate) async fn get_resource_usage() -> Option<Vec<AccountUsage>> {
+    fetch(CMD_GET_RESOURCE_USAGE).await
 }
 
 /// Subscribes to the backend event `event` for the lifetime of the page.

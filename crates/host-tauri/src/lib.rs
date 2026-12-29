@@ -13,7 +13,8 @@
 //!
 //! New-window policy: see `links`. JavaScript dialogs: see `dialogs`. Downloads (and their
 //! save dialog): see `downloads`. Native menus and
-//! tray: see `menus`. Quitting: see [`graceful_quit`]. What differs between macOS, Linux and
+//! tray: see `menus`. Quitting: see [`graceful_quit`]. Memory and CPU of the accounts: see
+//! `usage`. What differs between macOS, Linux and
 //! Windows: see `native`.
 //!
 //! [`WebviewHost`]: domain::ports::WebviewHost
@@ -34,6 +35,7 @@ mod notifications;
 mod page_hooks;
 mod platform;
 mod quit;
+mod usage;
 mod webviews;
 #[cfg(not(target_os = "macos"))]
 mod window_shortcuts;
@@ -105,6 +107,7 @@ pub fn native_theme(theme: protocol::Theme) -> Option<Theme> {
 
 pub use crate::menus::handle_menu_event;
 pub use crate::quit::{graceful_quit, graceful_restart, is_quitting};
+pub use crate::usage::UsageMonitor;
 
 /// Sink for inputs produced by the adapter; must not block.
 pub type Feed = Arc<dyn Fn(Input) + Send + Sync>;

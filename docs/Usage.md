@@ -82,6 +82,10 @@ Both imports ask for the file. Atrium refuses files that are no Atrium export or
 - *Import everything* works only while Atrium has no accounts. It takes the accounts, the settings and the custom services of the file, adds its service definition files and restarts Atrium right after saving. Log in to the accounts again.
 - *Import settings* takes the settings and the custom services of the file and adds its service definition files. Your accounts and logins stay. A custom service you already have (same id) is updated, any other is added. Service definition files you already have are kept; the result lists the files and custom services that were not imported.
 
+### Resource usage
+
+macOS and Windows only. Lists the loaded accounts, the highest memory first, and refreshes every two seconds: *Memory*, *CPU* (share of the whole computer), *Growth* (change of the memory since about a minute after the account was loaded) and *Peak*. An account that keeps growing can be reloaded, or unloaded with *Sleep now*; the account on screen cannot be put to sleep. After a reload the memory can take a minute to drop. Growth and peak survive a reload and start over after a sleep.
+
 ### About
 
 The version, the project page, the config, log and services folders, and the updates: status, *Check now*, *Release notes*, *Check automatically* and the button that installs an update (see [Updates](#updates)). On Linux it also says that the web process sandbox is not available.

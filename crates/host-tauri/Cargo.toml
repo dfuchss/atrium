@@ -23,6 +23,7 @@ tauri-plugin-opener.workspace = true
 tauri-plugin-autostart = "2.7.0"
 ureq = { version = "3.1", default-features = false, features = ["rustls"] }
 base64 = "0.23"
+sysinfo = { version = "0.40.5", default-features = false, features = ["system"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 gtk = "0.19"

@@ -12,6 +12,7 @@ mod service_files;
 mod snapshot_cache;
 mod transfer;
 mod updates;
+mod usage;
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -57,6 +58,7 @@ macro_rules! with_commands {
             service_files::set_service_file_enabled => CMD_SET_SERVICE_FILE_ENABLED,
             transfer::transfer_command => CMD_TRANSFER_COMMAND,
             browsers::list_browsers => CMD_LIST_BROWSERS,
+            usage::get_resource_usage => CMD_GET_RESOURCE_USAGE,
         }
     };
 }
@@ -252,9 +254,9 @@ fn app_info(
     }
 }
 
-/// Builds the window, the host and the core, starts the resume observer, the actor and the
-/// ticker, and feeds `Input::Started`. The host only needs the window lazily, so it can log
-/// while loading the settings that decide how the window is created.
+/// Builds the window, the host and the core, starts the resume observer, the actor, the
+/// ticker and the usage monitor, and feeds `Input::Started`. The host only needs the window
+/// lazily, so it can log while loading the settings that decide how the window is created.
 fn setup(
     app: &App,
     dev: &DevHooks,
@@ -322,6 +324,7 @@ fn setup(
     };
     spawn_actor(core, inputs, env)?;
     spawn_ticker(feed.clone())?;
+    usage::start(app)?;
     watch_main_window(&window, feed.clone(), snapshot_cache.clone());
     feed(Input::Started {
         width: size.width,

@@ -90,6 +90,8 @@ pub struct AppSettings {
     /// Ask where to save each download (a save dialog); otherwise downloads go straight into
     /// the Downloads folder.
     pub ask_download_location: bool,
+    /// Offer to reload an account whose memory exceeds this many GB; None = never.
+    pub memory_warning_gb: Option<u32>,
 }
 
 impl Default for AppSettings {
@@ -112,6 +114,7 @@ impl Default for AppSettings {
             hibernate_after_min: None,
             theme: Theme::Auto,
             ask_download_location: false,
+            memory_warning_gb: Some(2),
         }
     }
 }

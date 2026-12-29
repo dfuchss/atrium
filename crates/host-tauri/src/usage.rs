@@ -54,6 +54,14 @@ impl<R: Runtime> UsageMonitor<R> {
         Ok(record(&mut state.histories, &samples, Instant::now()))
     }
 
+    /// Takes a sample and returns the accounts to warn about: those that rose above `limit` bytes
+    /// since the previous call. Only these calls count, not [`UsageMonitor::sample`].
+    pub fn sample_newly_above(&self, limit: u64) -> PortResult<Vec<AccountUsage>> {
+        let usages = self.sample()?;
+        let mut state = lock_ignoring_poison(&self.state);
+        Ok(newly_above(&mut state.histories, usages, limit))
+    }
+
     /// The loaded accounts with their web process, as far as the engine names it.
     fn web_processes(&self) -> PortResult<Vec<(Uuid, u32)>> {
         let (sender, receiver) = mpsc::channel();
@@ -179,6 +187,8 @@ struct History {
     /// Memory at the first sample at least [`BASELINE_AGE`] after `first_seen`.
     baseline: Option<u64>,
     peak: u64,
+    /// Was above the limit at the last check (see [`newly_above`]).
+    above_limit: bool,
 }
 
 impl History {
@@ -188,6 +198,7 @@ impl History {
             first_seen: now,
             baseline: None,
             peak: 0,
+            above_limit: false,
         }
     }
 
@@ -200,6 +211,14 @@ impl History {
 
     fn growth(&self, memory: u64) -> Option<i64> {
         memory.checked_signed_diff(self.baseline?)
+    }
+
+    /// Whether `memory` exceeds `limit` for the first time since it last did not. Never before
+    /// the baseline exists: a loading page may need more for a moment.
+    fn rises_above(&mut self, memory: u64, limit: u64) -> bool {
+        let is_above = self.baseline.is_some() && memory > limit;
+        let was_above = std::mem::replace(&mut self.above_limit, is_above);
+        is_above && !was_above
     }
 }
 
@@ -228,6 +247,22 @@ fn record(
                 growth: history.growth(sample.memory),
                 peak: history.peak,
             }
+        })
+        .collect()
+}
+
+/// The `usages` that rose above `limit` since the last check, which is noted in `histories`.
+fn newly_above(
+    histories: &mut HashMap<Uuid, History>,
+    usages: Vec<AccountUsage>,
+    limit: u64,
+) -> Vec<AccountUsage> {
+    usages
+        .into_iter()
+        .filter(|usage| {
+            histories
+                .get_mut(&usage.account)
+                .is_some_and(|history| history.rises_above(usage.memory, limit))
         })
         .collect()
 }
@@ -339,6 +374,48 @@ mod tests {
             record_one(&mut histories, sample(11, 100), later),
             (None, 100)
         );
+    }
+
+    /// Whether a check with a limit of 100 warns after recording one sample.
+    fn warns(histories: &mut HashMap<Uuid, History>, sample: AccountSample, now: Instant) -> bool {
+        let usages = record(histories, &[sample], now);
+        !newly_above(histories, usages, 100).is_empty()
+    }
+
+    #[test]
+    fn a_warning_comes_once_until_the_memory_was_within_the_limit() {
+        let (mut histories, start) = (HashMap::new(), Instant::now());
+        let at = |minutes| start + BASELINE_AGE * minutes;
+        assert!(!warns(&mut histories, sample(10, 150), at(0)), "loading");
+        assert!(warns(&mut histories, sample(10, 150), at(1)));
+        assert!(!warns(&mut histories, sample(10, 180), at(2)), "warned");
+        assert!(
+            !warns(&mut histories, sample(10, 100), at(3)),
+            "at the limit"
+        );
+        assert!(warns(&mut histories, sample(10, 101), at(4)));
+    }
+
+    #[test]
+    fn a_new_web_process_can_be_warned_about_again() {
+        let (mut histories, start) = (HashMap::new(), Instant::now());
+        let at = |minutes| start + BASELINE_AGE * minutes;
+        warns(&mut histories, sample(10, 150), at(0));
+        assert!(warns(&mut histories, sample(10, 150), at(1)));
+        assert!(!warns(&mut histories, sample(11, 150), at(2)));
+        assert!(warns(&mut histories, sample(11, 150), at(3)));
+    }
+
+    #[test]
+    fn samples_without_a_check_leave_the_warning_alone() {
+        let (mut histories, start) = (HashMap::new(), Instant::now());
+        let at = |minutes| start + BASELINE_AGE * minutes;
+        for minutes in 0..3 {
+            record_one(&mut histories, sample(10, 150), at(minutes));
+        }
+        assert!(warns(&mut histories, sample(10, 150), at(3)));
+        record_one(&mut histories, sample(10, 50), at(4));
+        assert!(!warns(&mut histories, sample(10, 150), at(5)));
     }
 
     #[test]

@@ -194,6 +194,18 @@ mod tests {
     }
 
     #[test]
+    fn older_files_get_the_memory_warning_and_off_is_kept() {
+        let d = tempfile::tempdir().unwrap();
+        let s = FsStore::new(d.path());
+        fs::write(d.path().join(ACCOUNTS_FILE), r#"{"settings":{"dnd":true}}"#).unwrap();
+        let mut persisted = s.load().unwrap();
+        assert_eq!(persisted.settings.app.memory_warning_gb, Some(2));
+        persisted.settings.app.memory_warning_gb = None;
+        s.save(&persisted).unwrap();
+        assert_eq!(s.load().unwrap().settings.app.memory_warning_gb, None);
+    }
+
+    #[test]
     fn missing_is_default() {
         let d = tempfile::tempdir().unwrap();
         assert_eq!(FsStore::new(d.path()).load().unwrap(), Persisted::default());

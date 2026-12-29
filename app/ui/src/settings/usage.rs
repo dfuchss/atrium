@@ -7,12 +7,14 @@ use leptos::prelude::*;
 use protocol::{AccountUsage, Snapshot, UiCommand};
 use uuid::Uuid;
 
-use crate::commands::send_command;
+use crate::commands::{send_command, update_settings};
 use crate::glyphs::ICON_RELOAD;
-use crate::widgets::{Icon, account_by_id, account_icon};
+use crate::widgets::{Icon, Row, account_by_id, account_icon, number_options};
 use crate::{demo, query, tauri};
 
 const REFRESH_INTERVAL: Duration = Duration::from_secs(2);
+/// Limits offered for the memory warning, in GB.
+const WARNING_GB: [u32; 4] = [1, 2, 3, 4];
 const MEBIBYTE: u64 = 1 << 20;
 const GIBIBYTE: u64 = 1 << 30;
 
@@ -39,6 +41,7 @@ pub(super) fn UsageTab(snapshot: ReadSignal<Snapshot>) -> impl IntoView {
     let is_empty = move || usages.with(|usages| usages.as_ref().is_some_and(Vec::is_empty));
     view! {
         <h2>"Resource usage"</h2>
+        <WarningRow snapshot=snapshot />
         <p class="note">"Loaded accounts only: sleeping accounts use no memory. CPU is the share of the whole computer. Growth counts from about a minute after an account was loaded."</p>
         <section class="list">
             <For each=move || ids.get() key=|id| *id children=move |id| view! { <UsageRow snapshot=snapshot usages=usages id=id /> } />
@@ -46,6 +49,23 @@ pub(super) fn UsageTab(snapshot: ReadSignal<Snapshot>) -> impl IntoView {
                 <p class="empty">"No values available."</p>
             </Show>
         </section>
+    }
+}
+
+/// The limit of the memory warning.
+#[component]
+fn WarningRow(snapshot: ReadSignal<Snapshot>) -> impl IntoView {
+    let limit = move || snapshot.with(|snapshot| snapshot.settings.memory_warning_gb);
+    view! {
+        <div class="form">
+            <Row label="Warn when an account uses more than" hint="Checked every minute. The warning offers to reload the account.">
+                <select prop:value=move || limit().map_or_default(|gigabytes| gigabytes.to_string())
+                    on:change=move |event| { let limit = event_target_value(&event).parse::<u32>().ok(); update_settings(snapshot, |settings| settings.memory_warning_gb = limit) }>
+                    <option value="">"Off"</option>
+                    {move || number_options(&WARNING_GB, limit(), |gigabytes| format!("{gigabytes} GB"))}
+                </select>
+            </Row>
+        </div>
     }
 }
 

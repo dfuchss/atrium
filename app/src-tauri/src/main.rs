@@ -324,7 +324,7 @@ fn setup(
     };
     spawn_actor(core, inputs, env)?;
     spawn_ticker(feed.clone())?;
-    usage::start(app)?;
+    usage::start(app, snapshot_cache.clone(), feed.clone())?;
     watch_main_window(&window, feed.clone(), snapshot_cache.clone());
     feed(Input::Started {
         width: size.width,

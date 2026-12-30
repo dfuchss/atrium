@@ -2,7 +2,7 @@ name: docs
 
 # Mirrors docs/ into the repository's GitHub wiki with the shared workflow (dfuchss/actions): Home.md is the start page,
 # _Sidebar.md the navigation. The wiki's own content is replaced on every run, so edit the pages in docs/. Needs the
-# secret PAT_TOKEN.
+# secret PAT.
 on:
   push:
     branches: [main]

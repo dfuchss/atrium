@@ -9,6 +9,16 @@ platform (see [Releasing](https://github.com/dfuchss/atrium/wiki/Releasing#chang
 
 ## [Unreleased]
 
+## 0.9.1
+
+A maintenance release with security updates of the libraries; there are no new features.
+
+### Security
+
+#### All platforms
+
+- Updated zbus to 5.19.2, which fixes security problems ([GHSA-v9rf-3vmw-55xv](https://github.com/advisories/GHSA-v9rf-3vmw-55xv), [RUSTSEC-2026-0740](https://rustsec.org/advisories/RUSTSEC-2026-0740.html), [RUSTSEC-2026-0741](https://rustsec.org/advisories/RUSTSEC-2026-0741.html))
+
 ## 0.9.0
 
 On macOS and Windows, a new settings tab shows how much memory and CPU each account uses, and Atrium warns when one uses more than 2 GB of memory and offers to reload it. On Linux and Windows, the desktop integration now comes from a shared library.

@@ -43,6 +43,10 @@ Two to four lines of highlights: what this version is about, for someone who rea
 2. Set the version in the workspace `Cargo.toml`.
 3. Commit and tag `vX.Y.Z`.
 
+## Security updates
+
+`.github/workflows/security-release.yml` checks every six hours whether Renovate merged security updates that are in no release yet, and then publishes one patch release for all of them: it writes the changelog section, sets the version, commits and tags. If `main` also holds other unreleased work, or its checks are not green, it opens an issue instead and the release is up to you. To start it at once, use Actions > security-release > Run workflow, or `gh workflow run security-release.yml` (`-f dry-run=true` only shows what would happen).
+
 ## Release notes
 
 The release workflow builds the release notes from the version's `CHANGELOG.md` section, then `.github/release-install.md` (the download overview with links to the tag's files and the install steps per platform; `{{version}}` and `{{tag}}` are replaced), and fails if the section is missing or empty.

@@ -9,6 +9,16 @@ platform (see [Releasing](https://github.com/dfuchss/atrium/wiki/Releasing#chang
 
 ## [Unreleased]
 
+## 0.9.2
+
+A maintenance release with security updates of the libraries; there are no new features.
+
+### Security
+
+#### All platforms
+
+- Updated zbus to 5.19.3, which fixes security problems ([GHSA-jpqc-cvpm-8cx4](https://github.com/advisories/GHSA-jpqc-cvpm-8cx4), [RUSTSEC-2026-0752](https://rustsec.org/advisories/RUSTSEC-2026-0752.html))
+
 ## 0.9.1
 
 A maintenance release with security updates of the libraries; there are no new features.
